@@ -11,21 +11,11 @@ function About() {
     style: {
       maxWidth: 860
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, "Our story \xB7 Est. 2013"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 28
     }
-  }, "Thirteen years of being ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "var(--leaf)",
-      fontStyle: "italic"
-    }
-  }, "the vape shop"), " Jefferson County actually trusts."), /*#__PURE__*/React.createElement("p", {
+  }, "About Greenhouse Vapes"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 19,
       color: "var(--fg-2)",
@@ -82,11 +72,11 @@ function About() {
     n: "2",
     label: "Storefronts \xB7 Festus + De Soto"
   }), /*#__PURE__*/React.createElement(Stat2, {
-    n: "18+",
+    n: String(new Set(catalogIndex().order.flatMap(r => catalogIndex().pages[r].brands.map(b => b.name))).size),
     label: "Brands carried across every category"
   }), /*#__PURE__*/React.createElement(Stat2, {
-    n: "300+",
-    label: "Flavors tracked across both shops"
+    n: catalogIndex().total.toLocaleString(),
+    label: "Products across both shops"
   })))));
 }
 function AboutChapter({
@@ -142,6 +132,28 @@ function Stat2({
 
 // -------------------- LOCATIONS --------------------
 
+/* ----------------------------- REVIEW LINKS -----------------------------
+   The Yelp URLs live in build/catalog-curation.mjs and arrive here through
+   window.__CATALOG__.reviews, so the buttons below and the sameAs entries in
+   every page's Store schema cannot disagree.
+
+   A store with no URL renders nothing rather than a dead button, which is what
+   /locations and both store pages showed while the links were still unknown.
+------------------------------------------------------------------------- */
+function YelpLink({
+  store,
+  className = "btn btn-ghost"
+}) {
+  const reviews = window.__CATALOG__ && window.__CATALOG__.reviews || {};
+  const url = (reviews[store] || {}).yelp;
+  if (!url) return null;
+  return /*#__PURE__*/React.createElement("a", {
+    className: className,
+    href: url,
+    target: "_blank",
+    rel: "noopener"
+  }, "Reviews on Yelp");
+}
 function Locations() {
   const locs = [{
     city: "Festus",
@@ -170,21 +182,11 @@ function Locations() {
     style: {
       maxWidth: 860
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, "Two locations \xB7 Open seven days a week"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 28
     }
-  }, "Find the ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "var(--leaf)",
-      fontStyle: "italic"
-    }
-  }, "Greenhouse"), " nearest you."), /*#__PURE__*/React.createElement("p", {
+  }, "Greenhouse Vapes locations and hours"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 18,
       color: "var(--fg-2)",
@@ -212,12 +214,7 @@ function Locations() {
       padding: "48px 40px",
       textAlign: "center"
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 14
-    }
-  }, "Also serving"), /*#__PURE__*/React.createElement("h3", {
+  }, /*#__PURE__*/React.createElement("h3", {
     style: {
       marginBottom: 18,
       maxWidth: 720,
@@ -309,10 +306,12 @@ function LocationCard({
   }, "Get directions"), /*#__PURE__*/React.createElement("a", {
     className: "btn btn-ghost",
     href: "tel:" + loc.phone
-  }, "Call store"), /*#__PURE__*/React.createElement("a", {
+  }, "Call store"), /*#__PURE__*/React.createElement(YelpLink, {
+    store: loc.page
+  }), /*#__PURE__*/React.createElement("a", {
     className: "btn btn-ghost",
     href: routeHref(loc.page)
-  }, "Store details & hours \u2192"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "Store details & hours"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       padding: "32px 40px 0"
     }
@@ -384,21 +383,11 @@ function Rewards() {
     style: {
       maxWidth: 860
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, "Loyalty program \xB7 Free to join"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 28
     }
-  }, "Six visits. One reward. ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "var(--leaf)",
-      fontStyle: "italic"
-    }
-  }, "No app required.")), /*#__PURE__*/React.createElement("p", {
+  }, "Punch card rewards"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 18,
       color: "var(--fg-2)",
@@ -413,7 +402,7 @@ function Rewards() {
   }, /*#__PURE__*/React.createElement("a", {
     className: "btn btn-primary",
     href: routeHref("locations")
-  }, "Pick up a card at either store \u2192"))))), /*#__PURE__*/React.createElement("section", {
+  }, "Pick up a card at either store"))))), /*#__PURE__*/React.createElement("section", {
     style: {
       paddingTop: 20,
       paddingBottom: 40
@@ -424,12 +413,7 @@ function Rewards() {
     className: "container"
   }, /*#__PURE__*/React.createElement("div", {
     className: "section-head"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 14
-    }
-  }, "How it works"), /*#__PURE__*/React.createElement("h2", null, "Three steps. No fine print.")), /*#__PURE__*/React.createElement("p", null, "No app to download, no phone number to give out, no email list to dodge. Just a card, a stamp, and a reward.")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "How it works")), /*#__PURE__*/React.createElement("p", null, "No app to download, no phone number to give out, no email list to dodge. Just a card, a stamp, and a reward.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
@@ -521,9 +505,7 @@ function PunchCardVisual() {
       marginTop: 4,
       color: "var(--fg-3)"
     }
-  }, "Loyalty card \xB7 festus + de soto")), /*#__PURE__*/React.createElement("div", {
-    className: "tag tag-leaf"
-  }, "Keep me in your wallet")), /*#__PURE__*/React.createElement("div", {
+  }, "Loyalty card \xB7 festus + de soto"))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(6, 1fr)",
@@ -585,12 +567,7 @@ function PunchCardVisual() {
       color: "var(--fg-3)",
       textAlign: "center"
     }
-  }, "Tap a stamp to preview")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 14
-    }
-  }, "Your card, visualized"), /*#__PURE__*/React.createElement("h3", {
+  }, "Tap a stamp to preview")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     style: {
       marginBottom: 16,
       fontSize: 26
@@ -665,21 +642,11 @@ function FAQ() {
     style: {
       maxWidth: 820
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, "Frequently asked"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 28
     }
-  }, "Questions we ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "var(--leaf)",
-      fontStyle: "italic"
-    }
-  }, "actually"), " get asked."), /*#__PURE__*/React.createElement("p", {
+  }, "Frequently asked questions"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 18,
       color: "var(--fg-2)",
@@ -718,11 +685,6 @@ function FAQ() {
       flex: 1
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "mono",
-    style: {
-      marginBottom: 6
-    }
-  }, "Q \xB7 0", i + 1), /*#__PURE__*/React.createElement("div", {
     style: {
       fontFamily: "var(--serif)",
       fontSize: 22,
@@ -777,16 +739,11 @@ function Contact() {
     style: {
       maxWidth: 860
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, "Get in touch"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 28
     }
-  }, "Questions? Stock checks? Just saying hi?"), /*#__PURE__*/React.createElement("p", {
+  }, "Contact Greenhouse Vapes"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 18,
       color: "var(--fg-2)",
@@ -959,7 +916,7 @@ function Contact() {
       marginTop: 8,
       opacity: sending ? 0.6 : 1
     }
-  }, sending ? "Sending…" : "Send message →")))))));
+  }, sending ? "Sending…" : "Send message")))))));
 }
 function ContactRow({
   label,
@@ -1023,11 +980,8 @@ function Field({
   }, /*#__PURE__*/React.createElement("label", {
     style: {
       display: "block",
-      fontFamily: "var(--mono)",
-      fontSize: 11,
-      letterSpacing: "0.08em",
-      textTransform: "uppercase",
-      color: "var(--fg-3)",
+      fontSize: 13,
+      color: "var(--fg-2)",
       marginBottom: 8
     }
   }, label), textarea ? /*#__PURE__*/React.createElement("textarea", {
@@ -1064,136 +1018,201 @@ Object.assign(window, {
 });
 
 /* ----------------------------- PRODUCTS -----------------------------
-   The full lineup, taken from the shop's master order sheet.
-   Deliberately a dense text list rather than a card grid: on a phone,
-   23 cards at 150px each is 3,500px of dead scroll. Grouped rows stay
-   scannable at any width and give search engines real product copy.
-   Customer-facing facts only - no vendors, SKUs or cost figures.
+   /products is a hub; the six pages under it are where the depth lives.
+
+   None of the product names below are typed by hand. They come from
+   data/catalog.md (the register export) through build/catalog-curation.mjs
+   (what is publishable) into components/catalog.*.js, which set
+   window.__CATALOG__ and window.__CATALOG_ITEMS__.
+
+   Two consequences worth knowing before editing this file:
+
+   1. To change what a page says about a brand, edit build/catalog-curation.mjs
+      and re-run `node build/catalog.mjs` - not this file. Brand counts are
+      derived, so a page can never advertise a brand the shelf no longer has.
+
+   2. catalog.index.js must load BEFORE pages.compiled.js, in the browser and
+      in the prerender vm. These throw rather than render empty, so a missed
+      script tag fails the build instead of silently shipping a blank page.
 --------------------------------------------------------------------- */
-const CATALOG = [{
-  cat: "Disposables",
-  blurb: "The biggest part of our shelf, and the fastest way to try something new. Around 180 flavors across both shops, restocked weekly.",
-  brands: [{
-    name: "Foger",
-    lines: "Switch Pro pods, kits and batteries",
-    note: "Our best seller"
-  }, {
-    name: "Geek Bar",
-    lines: "Pulse 2 25K · Pulse X2 50K · MATE 60K"
-  }, {
-    name: "Lost Mary",
-    lines: "Nera Fullview 70K · MT35K Turbo · MT35000"
-  }, {
-    name: "Off Stamp",
-    lines: "X-Cube · X-Cube Crystal"
-  }, {
-    name: "iJoy",
-    lines: "XP50K",
-    note: "Zero-nicotine option"
-  }]
-}, {
-  cat: "Devices & kits",
-  blurb: "Refillable setups that cost less over time. Tell us how you vape now and we'll set the whole thing up before you leave.",
-  brands: [{
-    name: "Vaporesso",
-    lines: "XROS 5 · XROS 5 Mini · XROS Pro 2 · XROS 6 Mini · XROS 4 Nano",
-    note: "Easiest starting point"
-  }, {
-    name: "GeekVape",
-    lines: "Aegis Legend 5 · Aegis Hero 5 · Aegis Solo 3 · Aegis Mini 5",
-    note: "Built to survive a job site"
-  }, {
-    name: "SMOK",
-    lines: "Novo 6 · TFV18 sub-ohm tank"
-  }, {
-    name: "FreeMax",
-    lines: "GEMM sub-ohm tanks"
-  }, {
-    name: "Innokin",
-    lines: "GoMax"
-  }, {
-    name: "VooPoo",
-    lines: "NAVI"
-  }, {
-    name: "Boulder",
-    lines: "Rock · Viridian"
-  }]
-}, {
-  cat: "Pods & coils",
-  blurb: "We keep coils and pods for every device we sell, plus most of the popular ones we don't. If yours isn't on the shelf, we'll order it.",
-  brands: [{
-    name: "Vaporesso",
-    lines: "XROS Series Corex 3.0 pods"
-  }, {
-    name: "GeekVape",
-    lines: "M series · P series · Z series · Aegis Boost · H45"
-  }, {
-    name: "SMOK",
-    lines: "RPM · RPM 3 · Novo · Nord 5 · TFV18"
-  }, {
-    name: "OXVA",
-    lines: "Xlim top-fill pods"
-  }, {
-    name: "VooPoo",
-    lines: "PnP-X · PnP-VM5 · PnP-VM6"
-  }, {
-    name: "FreeMax",
-    lines: "Kanthal double mesh"
-  }, {
-    name: "Boulder",
-    lines: "Rock · Viridian pods"
-  }]
-}, {
-  cat: "E-liquid",
-  blurb: "Salt and freebase, 30mL through 100mL. Bring your device and we'll match the right nicotine strength to it.",
-  brands: [{
-    name: "Coastal Clouds",
-    lines: "30mL salt · 60mL freebase",
-    note: "Widest flavor range we carry"
-  }, {
-    name: "Juice Head",
-    lines: "30mL salt · 100mL freebase"
-  }, {
-    name: "Monster",
-    lines: "Jam Monster · Fruit Monster · Custard Monster"
-  }, {
-    name: "Candy King",
-    lines: "Belts · Gush · Lemon Drops · Peachy Rings · Pink Squares · Sour Straws"
-  }, {
-    name: "Cloud Nurdz",
-    lines: "Fruit blends, salts and iced options"
-  }]
-}, {
-  cat: "Glass",
-  blurb: "A full glass case at both shops - water pipes, hand pipes, rigs and the replacement parts that keep them going. Stock rotates constantly, so come look or call and we'll tell you what's in the case today.",
-  brands: [{
-    name: "Water pipes",
-    lines: "Beakers, straight tubes and percolators, in a range of sizes"
-  }, {
-    name: "Hand pipes",
-    lines: "Spoons, chillums and one-hitters"
-  }, {
-    name: "Bubblers",
-    lines: "Hand-held, water-cooled"
-  }, {
-    name: "Dab rigs",
-    lines: "Rigs and quartz"
-  }, {
-    name: "Parts & extras",
-    lines: "Bowls, downstems, ash catchers, screens and cleaner"
-  }]
-}, {
-  cat: "Accessories",
-  blurb: "The small things that keep a setup running.",
-  brands: [{
-    name: "Batteries",
-    lines: "IMREN 18650 3000mAh"
-  }, {
-    name: "Grinders",
-    lines: "Human Grade 2.5in 4-piece"
-  }]
-}];
+
+function catalogIndex() {
+  const c = typeof window !== "undefined" && window.__CATALOG__;
+  if (!c || !c.pages) {
+    throw new Error("catalog.index.js did not load before pages.compiled.js");
+  }
+  return c;
+}
+function catalogPageData(route) {
+  const page = catalogIndex().pages[route];
+  if (!page) throw new Error(`no catalog page "${route}" - is it in build/catalog-curation.mjs?`);
+  return page;
+}
+
+// The item list is split one file per page so the e-liquid wall does not ride
+// along on every other page. If the wrong file loaded, show the page without
+// the full list rather than blowing up: the brand blocks above it are the part
+// that carries the page.
+function catalogItems(route) {
+  const d = typeof window !== "undefined" && window.__CATALOG_ITEMS__;
+  return d && d.route === route && Array.isArray(d.items) ? d.items : [];
+}
+
+/* A client-side filter over an already-rendered list. No fetch, so no
+   connect-src in the CSP, and with JS off (or before hydration) every name is
+   still in the HTML for crawlers. */
+function ProductList({
+  items,
+  noun
+}) {
+  const [q, setQ] = React.useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? items.filter(n => n.toLowerCase().includes(needle)) : items;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "plist-wrap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "plist-head"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "plist-search"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sr-only"
+  }, "Search ", noun), /*#__PURE__*/React.createElement("input", {
+    type: "search",
+    value: q,
+    onChange: e => setQ(e.target.value),
+    placeholder: `Search ${items.length} ${noun} — flavor, brand, size…`,
+    autoComplete: "off"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "plist-count mono"
+  }, needle ? `${shown.length} of ${items.length}` : `${items.length} ${noun}`)), shown.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    className: "plist-empty"
+  }, "Nothing matches \u201C", q, "\u201D. We special-order most things at no extra cost \u2014", " ", /*#__PURE__*/React.createElement("a", {
+    href: "tel:6366382111"
+  }, "call (636) 638-2111"), " and ask.") : /*#__PURE__*/React.createElement("ul", {
+    className: "plist"
+  }, shown.map(n => /*#__PURE__*/React.createElement("li", {
+    key: n
+  }, n))));
+}
+function CatalogCrossLinks({
+  current
+}) {
+  const idx = catalogIndex();
+  const others = idx.order.filter(r => r !== current);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "xlinks"
+  }, /*#__PURE__*/React.createElement("h2", null, "More of what we carry"), /*#__PURE__*/React.createElement("div", {
+    className: "xlink-row"
+  }, others.map(r => {
+    const p = idx.pages[r];
+    return /*#__PURE__*/React.createElement("a", {
+      key: r,
+      className: "xlink",
+      href: p.url
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "xlink-name"
+    }, p.nav), /*#__PURE__*/React.createElement("span", {
+      className: "xlink-count mono"
+    }, p.count, " items"));
+  })));
+}
+function CatalogFoot() {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "cat-foot"
+  }, /*#__PURE__*/React.createElement("p", null, "Stock changes daily and flavors move fastest of all, so call ahead if you want something specific held. Don't see it? We special-order most things at no extra cost. Call ", " ", /*#__PURE__*/React.createElement("a", {
+    href: "tel:6366382111"
+  }, "(636) 638-2111"), " or", " ", /*#__PURE__*/React.createElement("a", {
+    href: routeHref("contact")
+  }, "send us a note"), "."));
+}
+
+/* One component behind all six category pages. Everything that differs between
+   them - copy, brands, items - is data. */
+function CatalogPage({
+  route
+}) {
+  const page = catalogPageData(route);
+  const items = catalogItems(route);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
+    style: {
+      paddingBottom: 30
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "container"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 860
+    }
+  }, /*#__PURE__*/React.createElement("nav", {
+    className: "crumbs mono",
+    "aria-label": "Breadcrumb"
+  }, /*#__PURE__*/React.createElement("a", {
+    href: routeHref("products")
+  }, "Products"), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, " / "), /*#__PURE__*/React.createElement("span", null, page.nav)), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      margin: "18px 0 24px"
+    }
+  }, page.h1), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 18,
+      color: "var(--fg-2)",
+      maxWidth: 680,
+      lineHeight: 1.6
+    }
+  }, page.blurb), /*#__PURE__*/React.createElement("div", {
+    className: "statline mono"
+  }, /*#__PURE__*/React.createElement("span", null, page.count, " products"), /*#__PURE__*/React.createElement("span", null, "Festus & De Soto"), /*#__PURE__*/React.createElement("span", null, "Restocked weekly"), /*#__PURE__*/React.createElement("span", null, "21+ \xB7 in-store only"))))), /*#__PURE__*/React.createElement("section", {
+    style: {
+      paddingTop: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "container"
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      maxWidth: 720,
+      color: "var(--fg-2)",
+      lineHeight: 1.7,
+      marginBottom: 8
+    }
+  }, page.intro), /*#__PURE__*/React.createElement("div", {
+    className: "cat-block"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cat-head"
+  }, /*#__PURE__*/React.createElement("h2", null, "Brands we stock"), /*#__PURE__*/React.createElement("p", null, "Counts are how many distinct items we list under each \u2014 sizes, strengths and flavors included.")), /*#__PURE__*/React.createElement("ul", {
+    className: "cat-list"
+  }, page.brands.map(b => /*#__PURE__*/React.createElement("li", {
+    key: b.name
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cat-brand"
+  }, b.name, b.note && /*#__PURE__*/React.createElement("span", {
+    className: "cat-note"
+  }, b.note)), /*#__PURE__*/React.createElement("div", {
+    className: "cat-lines"
+  }, b.lines, /*#__PURE__*/React.createElement("span", {
+    className: "cat-count mono"
+  }, b.count)))))), /*#__PURE__*/React.createElement("div", {
+    className: "cat-block"
+  }, /*#__PURE__*/React.createElement("details", {
+    className: "plist-details"
+  }, /*#__PURE__*/React.createElement("summary", null, /*#__PURE__*/React.createElement("span", {
+    className: "plist-sum-title"
+  }, "Every ", page.count, " items we stock"), /*#__PURE__*/React.createElement("span", {
+    className: "plist-sum-hint mono"
+  }, "Search the full list")), /*#__PURE__*/React.createElement("div", {
+    className: "plist-body"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "plist-intro"
+  }, "As it reads at the register. Start typing to narrow it \u2014 or just call and ask, which is usually faster."), /*#__PURE__*/React.createElement(ProductList, {
+    items: items,
+    noun: "items"
+  })))), /*#__PURE__*/React.createElement(CatalogCrossLinks, {
+    current: route
+  }), /*#__PURE__*/React.createElement(CatalogFoot, null))));
+}
 function Products() {
+  const idx = catalogIndex();
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
     style: {
       paddingBottom: 40
@@ -1202,59 +1221,109 @@ function Products() {
     className: "container"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      maxWidth: 820
+      maxWidth: 860
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, "What we carry"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 28
     }
-  }, "Everything on our shelves, ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "var(--leaf)",
-      fontStyle: "italic"
-    }
-  }, "honestly"), " listed."), /*#__PURE__*/React.createElement("p", {
+  }, "Products we carry in Festus and De Soto"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 18,
       color: "var(--fg-2)",
-      maxWidth: 640
+      maxWidth: 660,
+      lineHeight: 1.6
     }
-  }, "This is the real lineup at both Festus and De Soto \u2014 around 360 items across five categories, restocked every week. Flavor availability moves fast, so call the shop if you want something specific held.")))), /*#__PURE__*/React.createElement("section", {
+  }, idx.total.toLocaleString(), " products across ", idx.order.length === 5 ? "five" : idx.order.length, " departments, at Festus and De Soto, restocked every week. This is the actual shelf \u2014 not a supplier catalog we copied. Availability moves fast, so call if you want something specific held.")))), /*#__PURE__*/React.createElement("section", {
     style: {
-      paddingTop: 12
+      paddingTop: 0,
+      paddingBottom: 20
     }
   }, /*#__PURE__*/React.createElement("div", {
     className: "container"
-  }, CATALOG.map(group => /*#__PURE__*/React.createElement("div", {
-    key: group.cat,
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "dept-grid"
+  }, idx.order.map(r => {
+    const p = idx.pages[r];
+    return /*#__PURE__*/React.createElement("a", {
+      key: r,
+      className: "dept",
+      href: p.url
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "dept-top"
+    }, /*#__PURE__*/React.createElement("h2", null, p.nav), /*#__PURE__*/React.createElement("span", {
+      className: "dept-count mono"
+    }, p.count)), /*#__PURE__*/React.createElement("p", null, p.blurb), /*#__PURE__*/React.createElement("span", {
+      className: "dept-go"
+    }, "Browse ", p.nav));
+  })))), /*#__PURE__*/React.createElement("section", {
+    style: {
+      paddingTop: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "container"
+  }, /*#__PURE__*/React.createElement("div", {
     className: "cat-block"
   }, /*#__PURE__*/React.createElement("div", {
     className: "cat-head"
-  }, /*#__PURE__*/React.createElement("h2", null, group.cat), /*#__PURE__*/React.createElement("p", null, group.blurb)), /*#__PURE__*/React.createElement("ul", {
-    className: "cat-list"
-  }, group.brands.map(b => /*#__PURE__*/React.createElement("li", {
-    key: b.name + b.lines
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "cat-brand"
-  }, b.name, b.note && /*#__PURE__*/React.createElement("span", {
-    className: "cat-note"
-  }, b.note)), /*#__PURE__*/React.createElement("div", {
-    className: "cat-lines"
-  }, b.lines)))))), /*#__PURE__*/React.createElement("div", {
-    className: "cat-foot"
-  }, /*#__PURE__*/React.createElement("p", null, "Don't see it? We special-order most things at no extra cost. Call", " ", /*#__PURE__*/React.createElement("a", {
-    href: "tel:6366382111"
-  }, "(636) 638-2111"), " or", " ", /*#__PURE__*/React.createElement("a", {
-    href: routeHref("contact")
-  }, "send us a note"), ".")))));
+  }, /*#__PURE__*/React.createElement("h2", null, "Best sellers"), /*#__PURE__*/React.createElement("p", null, "Ranked by what left the shelf over the last three months, not by what we were paid to feature. If you are new to us, start here.")), /*#__PURE__*/React.createElement("ol", {
+    className: "best-list"
+  }, idx.bestSellers.map((b, i) => /*#__PURE__*/React.createElement("li", {
+    key: b.name
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "best-rank mono"
+  }, String(i + 1).padStart(2, "0")), /*#__PURE__*/React.createElement("span", {
+    className: "best-name"
+  }, b.image && /*#__PURE__*/React.createElement("img", {
+    className: "best-thumb",
+    src: b.image,
+    alt: "",
+    width: "44",
+    height: "44",
+    loading: "lazy",
+    decoding: "async"
+  }), b.name), /*#__PURE__*/React.createElement("span", {
+    className: "best-note"
+  }, b.note), /*#__PURE__*/React.createElement("a", {
+    className: "best-cat",
+    href: idx.pages[b.page].url
+  }, b.label))))), /*#__PURE__*/React.createElement(CatalogFoot, null))));
+}
+
+// Six thin wrappers so each route resolves to a named component, the way
+// prerender.mjs and app.compiled.js both expect.
+function CatDisposables() {
+  return /*#__PURE__*/React.createElement(CatalogPage, {
+    route: "disposables"
+  });
+}
+function CatEliquid() {
+  return /*#__PURE__*/React.createElement(CatalogPage, {
+    route: "eliquid"
+  });
+}
+function CatDevices() {
+  return /*#__PURE__*/React.createElement(CatalogPage, {
+    route: "devices"
+  });
+}
+function CatGlass() {
+  return /*#__PURE__*/React.createElement(CatalogPage, {
+    route: "glass"
+  });
+}
+function CatPuffco() {
+  return /*#__PURE__*/React.createElement(CatalogPage, {
+    route: "puffco"
+  });
 }
 Object.assign(window, {
-  Products
+  Products,
+  CatDisposables,
+  CatEliquid,
+  CatDevices,
+  CatGlass,
+  CatPuffco
 });
 
 /* ------------------------- SINGLE-STORE PAGES -------------------------
@@ -1308,21 +1377,11 @@ function StorePage({
     style: {
       maxWidth: 820
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 18
-    }
-  }, s.city, ", Missouri \xB7 Jefferson County"), /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("h1", {
     style: {
       marginBottom: 24
     }
-  }, "Vape shop in ", /*#__PURE__*/React.createElement("em", {
-    style: {
-      color: "var(--leaf)",
-      fontStyle: "italic"
-    }
-  }, s.city), ", MO."), /*#__PURE__*/React.createElement("p", {
+  }, "Vape shop in ", s.city, ", MO."), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 18,
       color: "var(--fg-2)",
@@ -1343,7 +1402,9 @@ function StorePage({
   }, "Get directions"), /*#__PURE__*/React.createElement("a", {
     className: "btn btn-ghost",
     href: "tel:" + s.tel
-  }, "Call ", s.phone))))), /*#__PURE__*/React.createElement("section", {
+  }, "Call ", s.phone), /*#__PURE__*/React.createElement(YelpLink, {
+    store: store
+  }))))), /*#__PURE__*/React.createElement("section", {
     style: {
       paddingTop: 8
     }
@@ -1392,7 +1453,7 @@ function StorePage({
   }, /*#__PURE__*/React.createElement("h2", null, "Also an easy drive from"), /*#__PURE__*/React.createElement("p", null, s.serves.join(" · "), " \u2014 and anywhere else in Jefferson County. Call ahead and we'll hold something for you."), /*#__PURE__*/React.createElement("a", {
     className: "btn btn-ghost",
     href: routeHref("products")
-  }, "See what we carry \u2192")))));
+  }, "See what we carry")))));
 }
 function Festus() {
   return /*#__PURE__*/React.createElement(StorePage, {

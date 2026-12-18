@@ -17,12 +17,8 @@ function Hero() {
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div className="hero-grid2">
           <div>
-            <div className="eyebrow" style={{ marginBottom: 20, display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <span style={{ width: 7, height: 7, borderRadius: 99, background: "var(--leaf-vivid)", display: "inline-block" }}/>
-              Festus &amp; De Soto, Missouri · since 2013
-            </div>
             <h1 style={{ marginBottom: 22 }}>
-              Jefferson County's <Squiggle><em style={{ color: "var(--leaf-vivid)", fontStyle: "italic", fontVariationSettings: '"opsz" 144, "SOFT" 100' }}>friendliest</em></Squiggle> vape shop.
+              Vape and smoke shop in Festus and De Soto, Missouri
             </h1>
             <p style={{ fontSize: 18.5, color: "var(--fg-2)", maxWidth: 500, marginBottom: 30, lineHeight: 1.55 }}>
               Two stocked storefronts run by people who actually live here. Every major brand,
@@ -30,34 +26,21 @@ function Hero() {
             </p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
               <a className="btn btn-primary btn-lift" href={routeHref("locations")}>Find your nearest shop</a>
-              <a className="btn btn-ghost" href="#finder">Help me pick →</a>
+              <a className="btn btn-ghost" href="#finder">Not sure what to get?</a>
             </div>
             <div style={{ display: "flex", gap: 26, marginTop: 40, flexWrap: "wrap", alignItems: "center" }}>
               <HeroTrust n="13 yrs" l="locally owned" />
               <span style={{ width: 1, height: 30, background: "var(--line)" }}/>
               <HeroTrust n="2" l="MO storefronts" />
               <span style={{ width: 1, height: 30, background: "var(--line)" }}/>
-              <HeroTrust n="18+" l="brands stocked" />
+              <HeroTrust n={String(new Set(window.__CATALOG__.order.flatMap((r) => window.__CATALOG__.pages[r].brands.map((b) => b.name))).size)} l="brands and lines" />
             </div>
           </div>
 
           <div className="iguana-col">
             <div className="iguana-stage">
               <div className="iguana-disc"/>
-              <div className="vapor">
-                {wisps.map((w, i) => (
-                  <span key={i} style={{ left: w.left, "--vd": w.vd, "--vdelay": w.delay, "--drift": w.drift }}/>
-                ))}
-              </div>
               <img className="iguana-art" src="/assets/brand/logo-hero.png" width="720" height="720" alt="Greenhouse Vapes logo — vape shop in Festus and De Soto, Missouri" fetchPriority="high" />
-              <div className="hero-stickers">
-                <div className="sticker sticker-leaf" style={{ top: "4%", left: "2%", animationDelay: "0.4s" }}>Price-match promise</div>
-                <div className="sticker" style={{ bottom: "10%", right: "-3%", animationDelay: "1.2s" }}><b>★</b> 6th visit = reward</div>
-              </div>
-            </div>
-            <div className="hero-badges-row">
-              <span className="badge-pill badge-pill-leaf">Price-match promise</span>
-              <span className="badge-pill"><b>★</b> 6th visit = reward</span>
             </div>
           </div>
         </div>
@@ -111,16 +94,11 @@ function FinderSection() {
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div style={{ display: "grid", gridTemplateColumns: "0.85fr 1.15fr", gap: 48, alignItems: "center" }} className="finder-layout">
           <Reveal>
-            <div className="sec-no" style={{ marginBottom: 14 }}>01 — Not sure what to grab?</div>
-            <h2 style={{ marginBottom: 18 }}>Let's find your <span style={{ color: "var(--leaf-vivid)" }}>match</span>.</h2>
+            <h2 style={{ marginBottom: 18 }}>Not sure what to get?</h2>
             <p style={{ color: "var(--fg-2)", fontSize: 16.5, maxWidth: 380 }}>
               Three quick taps and we'll point you at the right category and a few brands to ask for.
-              No pressure — the real magic happens at the counter.
+              Then come in and we will sort out the rest at the counter.
             </p>
-            <div style={{ marginTop: 22, display: "flex", alignItems: "center", gap: 10, color: "var(--fg-3)" }}>
-              <HandArrow size={34} style={{ transform: "rotate(18deg)" }} />
-              <span className="mono">try it →</span>
-            </div>
           </Reveal>
           <Reveal delay={1}>
             <VapeFinder />
@@ -137,24 +115,28 @@ function ExplorerSection() {
   // single column of 150px cards - roughly 3,500px of scroll before you reach
   // anything else. The full catalogue now lives on /products; the homepage
   // shows the shape of it and gets out of the way.
-  const summary = [
-    { cat: "Disposables", count: "~180 flavors", brands: "Foger · Geek Bar · Lost Mary · Off Stamp · iJoy" },
-    { cat: "Devices & kits", count: "7 brands", brands: "Vaporesso · GeekVape · SMOK · FreeMax · VooPoo" },
-    { cat: "Pods & coils", count: "For every device we sell", brands: "Vaporesso · GeekVape · SMOK · OXVA · VooPoo" },
-    { cat: "E-liquid", count: "Salt & freebase, 30–100mL", brands: "Coastal Clouds · Juice Head · Monster · Candy King" },
-    { cat: "Glass", count: "Full case at both shops", brands: "Water pipes · Hand pipes · Bubblers · Rigs · Parts" },
-    { cat: "Accessories", count: "The bits that wear out", brands: "Batteries · Grinders · Coils · Chargers" },
-  ];
+  // Driven by window.__CATALOG__ (components/catalog.index.js), the same data the
+  // department pages render from. Hand-writing it here is how this block came to
+  // claim "~180 flavors" and "7 brands" long after both stopped being true.
+  const catalog = window.__CATALOG__;
+  const summary = catalog.order.map((r) => {
+    const p = catalog.pages[r];
+    return {
+      cat: p.nav,
+      url: p.url,
+      count: p.count + " items",
+      brands: p.brands.slice(0, 5).map((b) => b.name).join(" · "),
+    };
+  });
   return (
     <section className="paper grain">
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div className="section-head">
           <Reveal>
-            <div className="sec-no" style={{ marginBottom: 12 }}>02 · On the shelf</div>
-            <h2>What we <Squiggle variant={1}>carry</Squiggle>.</h2>
+            <h2>What we carry</h2>
           </Reveal>
           <Reveal delay={1} as="p">
-            Around 360 items across both shops, restocked weekly. Searching "Geek Bar Festus"
+            {catalog.total.toLocaleString()} items across both shops, restocked weekly. Searching "Geek Bar Festus"
             or "Vaporesso De Soto"? You're in the right place.
           </Reveal>
         </div>
@@ -162,14 +144,16 @@ function ExplorerSection() {
           <ul className="shelf-summary">
             {summary.map((s) => (
               <li key={s.cat}>
-                <div className="ss-cat">{s.cat}</div>
-                <div className="ss-count">{s.count}</div>
-                <div className="ss-brands">{s.brands}</div>
+                <a className="ss-link" href={s.url}>
+                  <div className="ss-cat">{s.cat}</div>
+                  <div className="ss-count">{s.count}</div>
+                  <div className="ss-brands">{s.brands}</div>
+                </a>
               </li>
             ))}
           </ul>
           <div className="shelf-cta">
-            <a className="btn btn-primary" href={routeHref("products")}>See the full lineup →</a>
+            <a className="btn btn-primary" href={routeHref("products")}>See the full lineup</a>
           </div>
         </Reveal>
       </div>
@@ -184,54 +168,27 @@ function PromiseSection() {
     { k: "Staff that actually vapes", b: "No scripts. Real recommendations from people who use what they sell." },
     { k: "Always stocked", b: "Two full stores. If we don't have it, we'll order it." },
   ];
-  const notes = [
-    { q: "Been coming here for years. They remember my flavor and never try to upsell me.", by: "Regular · De Soto", tilt: "-1.4deg" },
-    { q: "Helped me ditch cigarettes with the right starter kit. Patient, kind, no judgment.", by: "Customer · Festus", tilt: "1.6deg" },
-    { q: "Best prices in the county and the punch card actually adds up. My go-to.", by: "Local · Jefferson County", tilt: "-0.8deg" },
-  ];
   return (
     <section className="grain" style={{ background: "var(--warm-bg)" }}>
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div className="section-head">
           <Reveal>
-            <div className="sec-no" style={{ marginBottom: 12 }}>03 — Why locals stick with us</div>
-            <h2>A real shop, run by <span style={{ color: "var(--leaf-vivid)" }}>real neighbors</span>.</h2>
+            <h2>Why people shop here</h2>
           </Reveal>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 18, marginBottom: 48 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 18, marginBottom: 36 }}>
           {promises.map((p, i) => (
             <Reveal key={p.k} delay={i + 1}>
               <div className="card" style={{ padding: 30, height: "100%" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                  <span style={{ width: 28, height: 28, borderRadius: 8, background: "color-mix(in oklch, var(--leaf-vivid) 18%, transparent)", display: "grid", placeItems: "center", color: "var(--leaf-vivid)" }}>✓</span>
-                  <h3 style={{ fontSize: 20 }}>{p.k}</h3>
-                </div>
+                <h3 style={{ fontSize: 20, marginBottom: 12 }}>{p.k}</h3>
                 <p style={{ color: "var(--fg-2)", fontSize: 14.5 }}>{p.b}</p>
               </div>
             </Reveal>
           ))}
         </div>
 
-        <Reveal>
-          <div className="mono" style={{ color: "var(--fg-3)", marginBottom: 22, textAlign: "center" }}>— what folks tell us —</div>
-        </Reveal>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24, paddingTop: 8 }}>
-          {notes.map((n, i) => (
-            <Reveal key={i} delay={i + 1}>
-              <div className="note-card" style={{ "--tilt": n.tilt }}>
-                <div className="note-pin"/>
-                <div className="nc-quote">"{n.q}"</div>
-                <div className="nc-by">{n.by}</div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <Reveal>
-          <p className="mono" style={{ textAlign: "center", color: "var(--fg-3)", marginTop: 26, fontSize: 10.5 }}>
-            Composed from the kind of feedback we hear at the counter
-          </p>
-        </Reveal>
+        <ReviewLinks />
       </div>
     </section>
   );
@@ -248,8 +205,7 @@ function LocationsPreview() {
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div className="section-head">
           <Reveal>
-            <div className="sec-no" style={{ marginBottom: 12 }}>04 — Come say hi</div>
-            <h2>Two doors, <Squiggle variant={2}>always open</Squiggle>.</h2>
+            <h2>Festus and De Soto</h2>
           </Reveal>
           <Reveal delay={1} as="p">Both stores carry the full lineup, seven days a week — an easy stop whether you're coming from Festus, De Soto, Crystal City, Hillsboro, Pevely, or Arnold.</Reveal>
         </div>
@@ -274,7 +230,7 @@ function LocationsPreview() {
                       <div style={{ fontSize: 14, color: "var(--fg-3)" }}>{l.hours2}</div>
                     </div>
                   </div>
-                  <a className="btn btn-ghost btn-lift" style={{ marginTop: 22 }} href={routeHref(l.page)}>Hours &amp; directions →</a>
+                  <a className="btn btn-ghost btn-lift" style={{ marginTop: 22 }} href={routeHref(l.page)}>Hours &amp; directions</a>
                 </div>
               </div>
             </Reveal>
@@ -299,19 +255,18 @@ function RewardsTeaser() {
           <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(60deg, color-mix(in oklch, var(--leaf-vivid) 16%, transparent) 0 1px, transparent 1px 34px)", opacity: 0.5 }}/>
           <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 44, alignItems: "center" }} className="rewards-layout">
             <Reveal>
-              <div className="sec-no" style={{ color: "oklch(0.96 0.04 130)", marginBottom: 14 }}>05 — Loyalty, the old-school way</div>
               <h2 style={{ color: "oklch(0.98 0.02 130)", marginBottom: 16 }}>Six visits. One reward. No app.</h2>
               <p style={{ color: "color-mix(in oklch, white 82%, transparent)", fontSize: 17, marginBottom: 28, maxWidth: 460 }}>
                 Grab a punch card at the counter. Earn a stamp each visit — your sixth comes with a discount.
                 Stamps count at both shops.
               </p>
               <a className="btn btn-lift" style={{ background: "oklch(0.98 0.02 130)", color: "var(--leaf-deep)" }} href={routeHref("rewards")}>
-                How rewards work →
+                How rewards work
               </a>
             </Reveal>
             <Reveal delay={1}>
               <div style={{ background: "oklch(0.99 0.01 120 / 0.12)", border: "1px dashed oklch(0.98 0.04 130 / 0.5)", borderRadius: "var(--radius)", padding: 24 }}>
-                <div className="mono" style={{ color: "oklch(0.96 0.04 130)", marginBottom: 14 }}>tap to preview →</div>
+                <div className="mono" style={{ color: "oklch(0.96 0.04 130)", marginBottom: 14 }}>Tap a stamp to try it</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 10 }}>
                   {[0,1,2,3,4,5].map((i) => {
                     const on = i < filled, reward = i === 5;
@@ -330,7 +285,7 @@ function RewardsTeaser() {
                     );
                   })}
                 </div>
-                <div className="mono" style={{ color: "oklch(0.96 0.04 130 / 0.8)", marginTop: 16, textAlign: "center", fontSize: 10 }}>5 stamps → 6th visit reward</div>
+                <div className="mono" style={{ color: "oklch(0.96 0.04 130 / 0.8)", marginTop: 16, textAlign: "center", fontSize: 10 }}>Five stamps, then a discount on the sixth visit</div>
               </div>
             </Reveal>
           </div>
@@ -340,11 +295,95 @@ function RewardsTeaser() {
   );
 }
 
+/* --------------------------- HOT SELLERS ---------------------------
+   Merchandising, not reference. The department pages answer "do you carry
+   X"; this answers "what should I get", which is the question someone
+   landing on the home page actually has.
+
+   It renders ONLY the best sellers that have a real photo on disk, and not
+   at all below MIN_CARDS. A grid is less forgiving than a list: two photos
+   beside four empty boxes reads as broken, where two photos and nothing
+   else reads as deliberate. So the section appears on its own as photos
+   are added, and until then the home page is exactly as it was.
+
+   Add photos in images/products/ - see HOW-TO-ADD-PHOTOS.md there.
+------------------------------------------------------------------- */
+const MIN_CARDS = 3;
+const MAX_CARDS = 6;
+
+function HotSellers() {
+  const catalog = window.__CATALOG__;
+  const cards = (catalog.bestSellers || []).filter((b) => b.image).slice(0, MAX_CARDS);
+  if (cards.length < MIN_CARDS) return null;
+
+  return (
+    <section className="paper grain">
+      <div className="container" style={{ position: "relative", zIndex: 1 }}>
+        <div className="section-head">
+          <Reveal>
+            <h2>Best sellers</h2>
+          </Reveal>
+          <Reveal delay={1} as="p">
+            Ranked by what people actually bought over the last three months — not by
+            what we were paid to feature. In stock at both shops.
+          </Reveal>
+        </div>
+        <Reveal delay={1}>
+          <ul className="hot-grid">
+            {cards.map((b) => (
+              <li key={b.name}>
+                <a className="hot-card" href={catalog.pages[b.page].url}>
+                  <span className="hot-shot">
+                    <img src={b.image} alt={b.name} loading="lazy" decoding="async" />
+                  </span>
+                  <span className="hot-body">
+                    <span className="hot-name">{b.name}</span>
+                    {b.note && <span className="hot-note">{b.note}</span>}
+                    <span className="hot-dept mono">{b.label}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="shelf-cta">
+            <a className="btn btn-primary" href={routeHref("products")}>See the full lineup</a>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* Real review profiles, not quotes. The three "testimonials" that used to sit
+   here were written for the page ("composed from the kind of feedback we hear
+   at the counter") and attributed to customers who do not exist. */
+function ReviewLinks() {
+  const r = (window.__CATALOG__ && window.__CATALOG__.reviews) || {};
+  const links = [
+    ["Festus on Google", "https://maps.google.com/?cid=7741601878876322475"],
+    ["De Soto on Google", "https://maps.google.com/?cid=11029700138430397119"],
+    ["Festus on Yelp", (r.festus || {}).yelp],
+    ["De Soto on Yelp", (r.desoto || {}).yelp],
+  ].filter((l) => l[1]);
+  return (
+    <div className="review-links">
+      <h3>Read what customers say</h3>
+      <p>We would rather you read real reviews than take our word for it.</p>
+      <div className="review-row">
+        {links.map(([label, url]) => (
+          <a key={label} className="btn btn-ghost" href={url} target="_blank" rel="noopener">{label}</a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Home() {
   return (
     <>
       <Hero />
       <Assurances />
+      <HotSellers />
       <FinderSection />
       <ExplorerSection />
       <PromiseSection />

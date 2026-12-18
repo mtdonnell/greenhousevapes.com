@@ -301,6 +301,59 @@
   .as-detail { font-size: 0.82rem; max-width: none; }
 }
 
+/* --------- Hot sellers (home page) ---------
+   The one place on the site that merchandises rather than lists. Sits on the
+   .paper section, so it uses the ink/honey palette rather than the leaf one. */
+.hot-grid {
+  list-style: none;
+  margin: 0 0 34px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+.hot-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.hot-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--honey-deep);
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.55);
+}
+.hot-card:focus-visible { outline: 2px solid var(--honey-deep); outline-offset: 3px; }
+/* Fixed-ratio well so photos shot at slightly different crops still line up. */
+.hot-shot {
+  display: block;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-3);
+  border-bottom: 1px solid var(--line-soft);
+}
+.hot-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hot-body { display: flex; flex-direction: column; gap: 5px; padding: 15px 16px 16px; flex: 1; }
+.hot-name { font-weight: 600; font-size: 1rem; line-height: 1.3; }
+.hot-note { color: var(--ink-2); font-size: 0.86rem; line-height: 1.45; flex: 1; }
+.hot-dept { color: var(--honey-deep); font-size: 10.5px; }
+
+@media (max-width: 560px) {
+  .hot-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .hot-body { padding: 12px 12px 13px; }
+  .hot-name { font-size: 0.92rem; }
+  .hot-note { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hot-card, .hot-card:hover { transform: none; transition: none; }
+}
+
 /* Section number flourish */
 .sec-no { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--leaf-vivid); }
 .paper .sec-no { color: var(--honey-deep); }
@@ -378,6 +431,11 @@
 .shelf-summary li:nth-child(odd) { border-left: none; padding-left: 0; }
 .shelf-summary li:nth-child(even) { padding-right: 0; }
 .shelf-summary li:nth-child(-n + 2) { border-top: none; padding-top: 8px; }
+/* Each shelf row is now a link to its department page. Block-level so the whole
+   row is the target, and it must not inherit the global link color. */
+.ss-link { display: block; text-decoration: none; color: inherit; }
+.ss-link:hover .ss-cat { color: var(--honey-deep); }
+.ss-link:focus-visible { outline: 2px solid var(--honey-deep); outline-offset: 6px; border-radius: 6px; }
 .ss-cat { font-family: var(--serif); font-size: 1.35rem; font-variation-settings: "opsz" 72; color: var(--ink); }
 .ss-count { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--honey-deep); margin-top: 7px; }
 .ss-brands { color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; margin-top: 10px; }
@@ -430,3 +488,285 @@
 .store-onsite { margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--line-soft); }
 .store-onsite h2 { font-size: clamp(1.4rem, 3.2vw, 1.85rem); margin: 0 0 10px; }
 .store-onsite p { color: var(--fg-2); max-width: 620px; margin: 0; }
+
+/* --------- Catalog: hub departments, brand counts, product lists ---------
+   /products is now a hub over six department pages. The department cards are
+   the one place a card grid earns its keep - six of them, each a real
+   destination, versus the 23 brand rows below which stay as dense text. */
+.dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.dept {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--bg-2);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.dept:hover { border-color: var(--leaf); transform: translateY(-2px); }
+.dept-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.dept-top h2 { font-size: 1.25rem; margin: 0; }
+.dept-count {
+  color: var(--leaf);
+  font-size: 12px;
+  border: 1px solid color-mix(in oklch, var(--leaf) 45%, transparent);
+  border-radius: 99px;
+  padding: 3px 9px;
+  flex: none;
+}
+.dept p { color: var(--fg-2); font-size: 0.92rem; line-height: 1.55; margin: 0; flex: 1; }
+.dept-go { color: var(--leaf); font-size: 0.86rem; font-weight: 500; }
+
+/* Breadcrumb + the fact strip under each department H1. */
+.crumbs { color: var(--fg-2); }
+.crumbs a { color: var(--leaf); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.statline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 22px;
+}
+.statline span {
+  border: 1px solid var(--line-soft);
+  border-radius: 99px;
+  padding: 5px 12px;
+  color: var(--fg-2);
+}
+
+/* Item count on a brand row - derived from the data, never typed. */
+.cat-count {
+  display: inline-block;
+  margin-left: 10px;
+  color: var(--leaf);
+  border: 1px solid color-mix(in oklch, var(--leaf) 35%, transparent);
+  border-radius: 99px;
+  padding: 1px 8px;
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+/* The full list. Multi-column so 524 e-liquids are a page of scanning rather
+   than a quarter-mile of single-file scroll, and the whole list stays in the
+   HTML for crawlers whether or not the filter above it ever runs. */
+/* The full list, folded away. Native <details>, so it needs no JS, is a real
+   button for a screen reader, and keeps every name in the DOM for crawlers. */
+.plist-details {
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--bg-2);
+}
+.plist-details > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 14px;
+}
+.plist-details > summary::-webkit-details-marker { display: none; }
+.plist-details > summary:hover .plist-sum-title { color: var(--leaf); }
+.plist-details > summary:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.plist-sum-title { font-size: 1.15rem; font-weight: 500; transition: color 0.15s ease; }
+.plist-sum-hint { color: var(--fg-2); }
+/* Chevron, rotated when open. */
+.plist-sum-hint::after {
+  content: " ▾";
+  display: inline-block;
+  color: var(--leaf);
+  transition: transform 0.18s ease;
+}
+.plist-details[open] > summary { border-bottom: 1px solid var(--line-soft); border-radius: 14px 14px 0 0; }
+.plist-details[open] .plist-sum-hint::after { transform: rotate(180deg); }
+.plist-body { padding: 22px; }
+.plist-intro { color: var(--fg-2); font-size: 0.95rem; margin: 0 0 18px; max-width: 640px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plist-sum-hint::after { transition: none; }
+}
+
+.plist-wrap { margin-top: 4px; }
+.plist-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.plist-search { flex: 1 1 320px; }
+.plist-search input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.95rem;
+}
+.plist-search input:focus {
+  outline: none;
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--leaf) 22%, transparent);
+}
+.plist-count { color: var(--fg-2); flex: none; }
+.plist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 4 210px;
+  column-gap: 28px;
+}
+.plist li {
+  break-inside: avoid;
+  color: var(--fg-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.plist-empty { color: var(--fg-2); }
+.plist-empty a { color: var(--leaf); }
+
+/* Cross-links between departments: every page one click from every other. */
+.xlinks { padding: 40px 0 8px; border-top: 1px solid var(--line-soft); }
+.xlinks h2 { font-size: 1.3rem; margin: 0 0 18px; }
+.xlink-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.xlink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 99px;
+  text-decoration: none;
+  color: var(--fg);
+  font-size: 0.92rem;
+  transition: border-color 0.18s ease;
+}
+.xlink:hover { border-color: var(--leaf); }
+.xlink-count { color: var(--fg-2); font-size: 11px; }
+
+/* Best sellers on the hub. */
+.best-list { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.best-list li {
+  display: grid;
+  grid-template-columns: 34px minmax(150px, 250px) 1fr auto;
+  align-items: baseline;
+  gap: 8px 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.best-rank { color: var(--leaf); }
+/* Flex rather than a new grid column: rows without a photo keep their exact
+   current layout, so the list stays tidy while photos arrive one at a time. */
+.best-name { font-weight: 500; display: flex; align-items: center; gap: 11px; }
+.best-thumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-soft);
+}
+.best-note { color: var(--fg-2); font-size: 0.9rem; }
+.best-cat {
+  color: var(--fg-2);
+  font-size: 0.82rem;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+.best-cat:hover { color: var(--leaf); border-color: var(--leaf); }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 860px) {
+  .plist { columns: 2 150px; column-gap: 20px; }
+  .best-list li { grid-template-columns: 28px 1fr; }
+  .best-note, .best-cat { grid-column: 2; }
+  .statline { font-size: 11px; }
+}
+
+/* ============================================================
+   Plain pass, 2026-12. Takes the template furniture off: no pill
+   buttons, no uppercase mono labels, no cream bands, no looping
+   animation. One dark surface, one accent, plain headings.
+   Loaded last, so these win without touching the rules above.
+   ============================================================ */
+:root, [data-theme] { --mono: var(--sans); }
+
+h1 { font-size: clamp(36px, 4.4vw, 58px); line-height: 1.1; }
+h2 { font-size: clamp(26px, 3vw, 38px); }
+.hero-wrap h1 { line-height: 1.1; }
+section { padding: clamp(48px, 6vw, 88px) 0; }
+.section-head { margin-bottom: 36px; }
+
+.btn { border-radius: 10px; }
+.nav-link { border-radius: 8px; }
+.btn-lift:hover { box-shadow: none; }
+
+.mono, .sec-no, .tag, .footer-col h4, .footer-meta, .store-dl dt, .store-sub,
+.cat-note, .ss-count, .hot-dept, .statline span, .xlink-count, .dept-count, .cat-count {
+  font-family: var(--sans); text-transform: none; letter-spacing: 0;
+}
+.mono { font-size: 13px; }
+.sec-no { font-size: 13px; color: var(--fg-3); }
+.footer-col h4 { font-size: 14px; font-weight: 600; color: var(--fg); }
+.footer-meta { font-size: 13px; }
+.store-dl dt, .store-sub { font-size: 13px; }
+.store-hours td { font-family: var(--sans); font-size: 0.9rem; }
+
+/* Counts and notes as plain text, not badges. */
+.tag { border-radius: 6px; font-size: 12.5px; padding: 4px 9px; }
+.cat-note, .cat-count, .dept-count { border: 0; padding: 0; border-radius: 0; font-size: 13px; }
+.cat-note { color: var(--fg-3); }
+.cat-note::before { content: "· "; }
+.cat-count { color: var(--fg-3); }
+.cat-count::before { content: "("; }
+.cat-count::after { content: ")"; }
+.dept-count { color: var(--fg-3); }
+.statline { gap: 0; margin-top: 18px; color: var(--fg-3); }
+.statline span { border: 0; padding: 0; font-size: 14px; color: var(--fg-3); }
+.statline span + span::before { content: "·"; margin: 0 10px; }
+.xlink { border-radius: 10px; }
+.plist-details, .plist-details > summary { border-radius: 10px; }
+.card, .dept, .hot-card, .finder { border-radius: 12px; }
+
+/* One surface. The cream bands alternated with the dark ones purely for rhythm. */
+.paper {
+  --ink: var(--fg); --ink-2: var(--fg-2); --honey-deep: var(--leaf); --cream: var(--bg-2);
+  background: var(--bg-2); color: var(--fg);
+  border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+}
+.grain::before { display: none; }
+
+/* Still logo: no bobbing, no orbiting ring. */
+.iguana-art { animation: none; }
+.iguana-disc::after { display: none; }
+
+.finder-result-card { grid-template-columns: 1fr; }
+
+.review-links { border-top: 1px solid var(--line-soft); padding-top: 32px; }
+.review-links h3 { margin-bottom: 8px; }
+.review-links p { color: var(--fg-2); margin-bottom: 20px; }
+.review-row { display: flex; flex-wrap: wrap; gap: 10px; }

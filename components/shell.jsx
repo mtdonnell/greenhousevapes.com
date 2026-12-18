@@ -162,6 +162,15 @@ function Logomark() {
   );
 }
 
+// The six catalog pages are their own routes but sit under /products, so the
+// Products tab should stay lit while you are on one.
+const PRODUCT_ROUTES = ["disposables", "eliquid", "devices", "glass", "puffco"];
+
+function isActive(key, route) {
+  if (key === route) return true;
+  return key === "products" && PRODUCT_ROUTES.indexOf(route) !== -1;
+}
+
 function Nav({ route }) {
   const links = [
     ["home", "Home"],
@@ -192,17 +201,17 @@ function Nav({ route }) {
             <a
               key={k}
               href={routeHref(k)}
-              className={"nav-link " + (route === k ? "active" : "")}
+              className={"nav-link " + (isActive(k, route) ? "active" : "")}
             >
               {label}
             </a>
           ))}
           <a
             href={routeHref("locations")}
-            className="btn btn-primary btn-mono nav-cta"
+            className="btn btn-primary nav-cta"
             style={{ marginLeft: 10 }}
           >
-            Visit a shop →
+            Visit a shop
           </a>
         </div>
         <button
@@ -238,7 +247,6 @@ function Nav({ route }) {
                 onClick={() => setMenuOpen(false)}
               >
                 {label}
-                <span aria-hidden="true">→</span>
               </a>
             ))}
             <a
@@ -247,7 +255,7 @@ function Nav({ route }) {
               style={{ marginTop: 18, justifyContent: "center" }}
               onClick={() => setMenuOpen(false)}
             >
-              Visit a shop →
+              Visit a shop
             </a>
             <a href="tel:6366382111" className="btn btn-ghost" style={{ marginTop: 10, justifyContent: "center" }}>
               Call (636) 638-2111
@@ -274,8 +282,16 @@ function Footer() {
             <p className="mono" style={{ marginTop: 18 }}>21+ only · Must be of legal age</p>
           </div>
           <div className="footer-col">
+            <h4>Departments</h4>
+            <a href={routeHref("disposables")}>Disposables</a>
+            <a href={routeHref("eliquid")}>E-Liquid</a>
+            <a href={routeHref("devices")}>Devices &amp; Coils</a>
+            <a href={routeHref("glass")}>Glass &amp; Smoke Shop</a>
+            <a href={routeHref("puffco")}>Puffco</a>
+          </div>
+          <div className="footer-col">
             <h4>Shop</h4>
-            <a href={routeHref("products")}>Products</a>
+            <a href={routeHref("products")}>All products</a>
             <a href={routeHref("about")}>About</a>
             <a href={routeHref("locations")}>Locations</a>
             <a href={routeHref("rewards")}>Rewards</a>
@@ -311,7 +327,6 @@ function AgeGate({ onAccept }) {
           <img src={(window.__resources && window.__resources.iguanaMark) || "assets/iguana-mark.svg"} alt="" width="44" height="44" style={{ borderRadius: 12 }} />
           <div className="logomark-text">Greenhouse<span>.</span></div>
         </div>
-        <div className="eyebrow" style={{ marginBottom: 10 }}>Age verification</div>
         <h3 id="age-title" style={{ marginBottom: 10 }}>Are you 21 or older?</h3>
         <p style={{ color: "var(--fg-2)", fontSize: 14, marginBottom: 28 }}>
           You must be of legal smoking age in Missouri to enter this site.

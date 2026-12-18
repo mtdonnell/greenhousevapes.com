@@ -6,9 +6,8 @@ function About() {
       <section style={{ paddingBottom: 40 }}>
         <div className="container">
           <div style={{ maxWidth: 860 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>Our story · Est. 2013</div>
             <h1 style={{ marginBottom: 28 }}>
-              Thirteen years of being <em style={{ color: "var(--leaf)", fontStyle: "italic" }}>the vape shop</em> Jefferson County actually trusts.
+              About Greenhouse Vapes
             </h1>
             <p style={{ fontSize: 19, color: "var(--fg-2)", lineHeight: 1.6, maxWidth: 720 }}>
               Greenhouse Vapes opened in 2013 in Hillsboro with a simple idea: build a vape shop that treated people like neighbors, stocked the good stuff, and didn't try to upsell you on things you didn't need. Thirteen years later, we're still running on that idea — now in De Soto and Festus.
@@ -51,8 +50,13 @@ function About() {
           <div style={{ borderTop: "1px solid var(--line-soft)", paddingTop: 64, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 40 }}>
             <Stat2 n="13" label="Years serving Jefferson County" />
             <Stat2 n="2" label="Storefronts · Festus + De Soto" />
-            <Stat2 n="18+" label="Brands carried across every category" />
-            <Stat2 n="300+" label="Flavors tracked across both shops" />
+            {/* Derived, like every other count on the site. These read "18+"
+                and "300+" until 2026-09-06, which had stopped being true. */}
+            <Stat2
+              n={String(new Set(catalogIndex().order.flatMap((r) => catalogIndex().pages[r].brands.map((b) => b.name))).size)}
+              label="Brands carried across every category"
+            />
+            <Stat2 n={catalogIndex().total.toLocaleString()} label="Products across both shops" />
           </div>
         </div>
       </section>
@@ -82,6 +86,25 @@ function Stat2({ n, label }) {
 }
 
 // -------------------- LOCATIONS --------------------
+
+/* ----------------------------- REVIEW LINKS -----------------------------
+   The Yelp URLs live in build/catalog-curation.mjs and arrive here through
+   window.__CATALOG__.reviews, so the buttons below and the sameAs entries in
+   every page's Store schema cannot disagree.
+
+   A store with no URL renders nothing rather than a dead button, which is what
+   /locations and both store pages showed while the links were still unknown.
+------------------------------------------------------------------------- */
+function YelpLink({ store, className = "btn btn-ghost" }) {
+  const reviews = (window.__CATALOG__ && window.__CATALOG__.reviews) || {};
+  const url = (reviews[store] || {}).yelp;
+  if (!url) return null;
+  return (
+    <a className={className} href={url} target="_blank" rel="noopener">
+      Reviews on Yelp
+    </a>
+  );
+}
 
 function Locations() {
   const locs = [
@@ -125,9 +148,8 @@ function Locations() {
       <section style={{ paddingBottom: 40 }}>
         <div className="container">
           <div style={{ maxWidth: 860 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>Two locations · Open seven days a week</div>
             <h1 style={{ marginBottom: 28 }}>
-              Find the <em style={{ color: "var(--leaf)", fontStyle: "italic" }}>Greenhouse</em> nearest you.
+              Greenhouse Vapes locations and hours
             </h1>
             <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 620 }}>
               Both stores are fully stocked and staffed. Whether you're in Festus, De Soto, Hillsboro, Crystal City, or anywhere in Jefferson County — one of our shops is a short drive.
@@ -147,7 +169,6 @@ function Locations() {
       <section>
         <div className="container">
           <div className="card" style={{ padding: "48px 40px", textAlign: "center" }}>
-            <div className="eyebrow" style={{ marginBottom: 14 }}>Also serving</div>
             <h3 style={{ marginBottom: 18, maxWidth: 720, margin: "0 auto 18px" }}>
               Driving from Hillsboro, Crystal City, Herculaneum, Arnold, Imperial, or Pevely?
             </h3>
@@ -186,7 +207,8 @@ function LocationCard({ loc }) {
           <div style={{ display: "flex", gap: 10, marginTop: 28, flexWrap: "wrap" }}>
             <a className="btn btn-primary" href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(loc.mapQ)} target="_blank" rel="noopener">Get directions</a>
             <a className="btn btn-ghost" href={"tel:" + loc.phone}>Call store</a>
-            <a className="btn btn-ghost" href={routeHref(loc.page)}>Store details &amp; hours →</a>
+            <YelpLink store={loc.page} />
+            <a className="btn btn-ghost" href={routeHref(loc.page)}>Store details &amp; hours</a>
           </div>
         </div>
 
@@ -224,15 +246,14 @@ function Rewards() {
       <section style={{ paddingBottom: 40 }}>
         <div className="container">
           <div style={{ maxWidth: 860 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>Loyalty program · Free to join</div>
             <h1 style={{ marginBottom: 28 }}>
-              Six visits. One reward. <em style={{ color: "var(--leaf)", fontStyle: "italic" }}>No app required.</em>
+              Punch card rewards
             </h1>
             <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 620 }}>
               Our punch card rewards you for doing what you were going to do anyway — stop by Greenhouse. Five stamps on the card, and your sixth visit comes with a discount at the register.
             </p>
             <div style={{ display: "flex", gap: 12, marginTop: 32 }}>
-              <a className="btn btn-primary" href={routeHref("locations")}>Pick up a card at either store →</a>
+              <a className="btn btn-primary" href={routeHref("locations")}>Pick up a card at either store</a>
             </div>
           </div>
         </div>
@@ -248,8 +269,7 @@ function Rewards() {
         <div className="container">
           <div className="section-head">
             <div>
-              <div className="eyebrow" style={{ marginBottom: 14 }}>How it works</div>
-              <h2>Three steps. No fine print.</h2>
+              <h2>How it works</h2>
             </div>
             <p>No app to download, no phone number to give out, no email list to dodge. Just a card, a stamp, and a reward.</p>
           </div>
@@ -296,7 +316,7 @@ function PunchCardVisual() {
             <div className="logomark-text" style={{ fontSize: 22 }}>Greenhouse<span>.</span></div>
             <div className="mono" style={{ marginTop: 4, color: "var(--fg-3)" }}>Loyalty card · festus + de soto</div>
           </div>
-          <div className="tag tag-leaf">Keep me in your wallet</div>
+          
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 14 }}>
           {[0,1,2,3,4,5].map((i) => {
@@ -341,7 +361,6 @@ function PunchCardVisual() {
         <div className="mono" style={{ marginTop: 22, color: "var(--fg-3)", textAlign: "center" }}>Tap a stamp to preview</div>
       </div>
       <div>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>Your card, visualized</div>
         <h3 style={{ marginBottom: 16, fontSize: 26 }}>Five stamps, then the sixth visit is on us.</h3>
         <p style={{ color: "var(--fg-2)", fontSize: 15.5 }}>
           That's the whole program. One stamp per visit, five visits to fill the card, discount on the sixth. Stamps earned at either store count toward the same card.
@@ -381,9 +400,8 @@ function FAQ() {
       <section style={{ paddingBottom: 40 }}>
         <div className="container">
           <div style={{ maxWidth: 820 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>Frequently asked</div>
             <h1 style={{ marginBottom: 28 }}>
-              Questions we <em style={{ color: "var(--leaf)", fontStyle: "italic" }}>actually</em> get asked.
+              Frequently asked questions
             </h1>
             <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 620 }}>
               Pulled from the real conversations happening at our counter. If yours isn't here, give us a call or stop in — we love answering questions.
@@ -406,7 +424,6 @@ function FAQ() {
                   }}
                 >
                   <div style={{ flex: 1 }}>
-                    <div className="mono" style={{ marginBottom: 6 }}>Q · 0{i + 1}</div>
                     <div style={{ fontFamily: "var(--serif)", fontSize: 22, fontWeight: 500, letterSpacing: "-0.02em", color: "var(--fg)", fontVariationSettings: '"opsz" 72' }}>{f.q}</div>
                   </div>
                   <div style={{
@@ -447,9 +464,8 @@ function Contact() {
       <section style={{ paddingBottom: 40 }}>
         <div className="container">
           <div style={{ maxWidth: 860 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>Get in touch</div>
             <h1 style={{ marginBottom: 28 }}>
-              Questions? Stock checks? Just saying hi?
+              Contact Greenhouse Vapes
             </h1>
             <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 620 }}>
               The fastest way to reach us is to call either store directly. We'll also respond to messages here — usually within a business day.
@@ -516,7 +532,7 @@ function Contact() {
                   <Field label="Which store?" name="store" select options={["Either / doesn't matter", "Festus", "De Soto"]} />
                   <Field label="Message" name="message" required textarea placeholder="What's up?" />
                   <button type="submit" className="btn btn-primary" disabled={sending} style={{ width: "100%", justifyContent: "center", marginTop: 8, opacity: sending ? 0.6 : 1 }}>
-                    {sending ? "Sending…" : "Send message →"}
+                    {sending ? "Sending…" : "Send message"}
                   </button>
                 </form>
               )}
@@ -560,7 +576,7 @@ function Field({ label, name, placeholder, textarea, select, options, required }
   };
   return (
     <div style={{ marginBottom: 18 }}>
-      <label style={{ display: "block", fontFamily: "var(--mono)", fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--fg-3)", marginBottom: 8 }}>{label}</label>
+      <label style={{ display: "block", fontSize: 13, color: "var(--fg-2)", marginBottom: 8 }}>{label}</label>
       {textarea ? (
         <textarea rows={4} name={name} required={required} placeholder={placeholder} style={baseStyle}
           onFocus={(e) => (e.currentTarget.style.borderColor = "var(--leaf)")}
@@ -586,137 +602,312 @@ function Field({ label, name, placeholder, textarea, select, options, required }
 Object.assign(window, { About, Locations, Rewards, FAQ, Contact });
 
 /* ----------------------------- PRODUCTS -----------------------------
-   The full lineup, taken from the shop's master order sheet.
-   Deliberately a dense text list rather than a card grid: on a phone,
-   23 cards at 150px each is 3,500px of dead scroll. Grouped rows stay
-   scannable at any width and give search engines real product copy.
-   Customer-facing facts only - no vendors, SKUs or cost figures.
---------------------------------------------------------------------- */
-const CATALOG = [
-  {
-    cat: "Disposables",
-    blurb: "The biggest part of our shelf, and the fastest way to try something new. Around 180 flavors across both shops, restocked weekly.",
-    brands: [
-      { name: "Foger", lines: "Switch Pro pods, kits and batteries", note: "Our best seller" },
-      { name: "Geek Bar", lines: "Pulse 2 25K · Pulse X2 50K · MATE 60K" },
-      { name: "Lost Mary", lines: "Nera Fullview 70K · MT35K Turbo · MT35000" },
-      { name: "Off Stamp", lines: "X-Cube · X-Cube Crystal" },
-      { name: "iJoy", lines: "XP50K", note: "Zero-nicotine option" },
-    ],
-  },
-  {
-    cat: "Devices & kits",
-    blurb: "Refillable setups that cost less over time. Tell us how you vape now and we'll set the whole thing up before you leave.",
-    brands: [
-      { name: "Vaporesso", lines: "XROS 5 · XROS 5 Mini · XROS Pro 2 · XROS 6 Mini · XROS 4 Nano", note: "Easiest starting point" },
-      { name: "GeekVape", lines: "Aegis Legend 5 · Aegis Hero 5 · Aegis Solo 3 · Aegis Mini 5", note: "Built to survive a job site" },
-      { name: "SMOK", lines: "Novo 6 · TFV18 sub-ohm tank" },
-      { name: "FreeMax", lines: "GEMM sub-ohm tanks" },
-      { name: "Innokin", lines: "GoMax" },
-      { name: "VooPoo", lines: "NAVI" },
-      { name: "Boulder", lines: "Rock · Viridian" },
-    ],
-  },
-  {
-    cat: "Pods & coils",
-    blurb: "We keep coils and pods for every device we sell, plus most of the popular ones we don't. If yours isn't on the shelf, we'll order it.",
-    brands: [
-      { name: "Vaporesso", lines: "XROS Series Corex 3.0 pods" },
-      { name: "GeekVape", lines: "M series · P series · Z series · Aegis Boost · H45" },
-      { name: "SMOK", lines: "RPM · RPM 3 · Novo · Nord 5 · TFV18" },
-      { name: "OXVA", lines: "Xlim top-fill pods" },
-      { name: "VooPoo", lines: "PnP-X · PnP-VM5 · PnP-VM6" },
-      { name: "FreeMax", lines: "Kanthal double mesh" },
-      { name: "Boulder", lines: "Rock · Viridian pods" },
-    ],
-  },
-  {
-    cat: "E-liquid",
-    blurb: "Salt and freebase, 30mL through 100mL. Bring your device and we'll match the right nicotine strength to it.",
-    brands: [
-      { name: "Coastal Clouds", lines: "30mL salt · 60mL freebase", note: "Widest flavor range we carry" },
-      { name: "Juice Head", lines: "30mL salt · 100mL freebase" },
-      { name: "Monster", lines: "Jam Monster · Fruit Monster · Custard Monster" },
-      { name: "Candy King", lines: "Belts · Gush · Lemon Drops · Peachy Rings · Pink Squares · Sour Straws" },
-      { name: "Cloud Nurdz", lines: "Fruit blends, salts and iced options" },
-    ],
-  },
-  {
-    cat: "Glass",
-    blurb: "A full glass case at both shops - water pipes, hand pipes, rigs and the replacement parts that keep them going. Stock rotates constantly, so come look or call and we'll tell you what's in the case today.",
-    brands: [
-      { name: "Water pipes", lines: "Beakers, straight tubes and percolators, in a range of sizes" },
-      { name: "Hand pipes", lines: "Spoons, chillums and one-hitters" },
-      { name: "Bubblers", lines: "Hand-held, water-cooled" },
-      { name: "Dab rigs", lines: "Rigs and quartz" },
-      { name: "Parts & extras", lines: "Bowls, downstems, ash catchers, screens and cleaner" },
-    ],
-  },
-  {
-    cat: "Accessories",
-    blurb: "The small things that keep a setup running.",
-    brands: [
-      { name: "Batteries", lines: "IMREN 18650 3000mAh" },
-      { name: "Grinders", lines: "Human Grade 2.5in 4-piece" },
-    ],
-  },
-];
+   /products is a hub; the six pages under it are where the depth lives.
 
-function Products() {
+   None of the product names below are typed by hand. They come from
+   data/catalog.md (the register export) through build/catalog-curation.mjs
+   (what is publishable) into components/catalog.*.js, which set
+   window.__CATALOG__ and window.__CATALOG_ITEMS__.
+
+   Two consequences worth knowing before editing this file:
+
+   1. To change what a page says about a brand, edit build/catalog-curation.mjs
+      and re-run `node build/catalog.mjs` - not this file. Brand counts are
+      derived, so a page can never advertise a brand the shelf no longer has.
+
+   2. catalog.index.js must load BEFORE pages.compiled.js, in the browser and
+      in the prerender vm. These throw rather than render empty, so a missed
+      script tag fails the build instead of silently shipping a blank page.
+--------------------------------------------------------------------- */
+
+function catalogIndex() {
+  const c = typeof window !== "undefined" && window.__CATALOG__;
+  if (!c || !c.pages) {
+    throw new Error("catalog.index.js did not load before pages.compiled.js");
+  }
+  return c;
+}
+
+function catalogPageData(route) {
+  const page = catalogIndex().pages[route];
+  if (!page) throw new Error(`no catalog page "${route}" - is it in build/catalog-curation.mjs?`);
+  return page;
+}
+
+// The item list is split one file per page so the e-liquid wall does not ride
+// along on every other page. If the wrong file loaded, show the page without
+// the full list rather than blowing up: the brand blocks above it are the part
+// that carries the page.
+function catalogItems(route) {
+  const d = typeof window !== "undefined" && window.__CATALOG_ITEMS__;
+  return d && d.route === route && Array.isArray(d.items) ? d.items : [];
+}
+
+/* A client-side filter over an already-rendered list. No fetch, so no
+   connect-src in the CSP, and with JS off (or before hydration) every name is
+   still in the HTML for crawlers. */
+function ProductList({ items, noun }) {
+  const [q, setQ] = React.useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? items.filter((n) => n.toLowerCase().includes(needle)) : items;
+
+  return (
+    <div className="plist-wrap">
+      <div className="plist-head">
+        <label className="plist-search">
+          <span className="sr-only">Search {noun}</span>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={`Search ${items.length} ${noun} — flavor, brand, size…`}
+            autoComplete="off"
+          />
+        </label>
+        <div className="plist-count mono">
+          {needle ? `${shown.length} of ${items.length}` : `${items.length} ${noun}`}
+        </div>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="plist-empty">
+          Nothing matches “{q}”. We special-order most things at no extra cost —
+          {" "}<a href="tel:6366382111">call (636) 638-2111</a> and ask.
+        </p>
+      ) : (
+        <ul className="plist">
+          {shown.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CatalogCrossLinks({ current }) {
+  const idx = catalogIndex();
+  const others = idx.order.filter((r) => r !== current);
+  return (
+    <div className="xlinks">
+      <h2>More of what we carry</h2>
+      <div className="xlink-row">
+        {others.map((r) => {
+          const p = idx.pages[r];
+          return (
+            <a key={r} className="xlink" href={p.url}>
+              <span className="xlink-name">{p.nav}</span>
+              <span className="xlink-count mono">{p.count} items</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CatalogFoot() {
+  return (
+    <div className="cat-foot">
+      <p>
+        Stock changes daily and flavors move fastest of all, so call ahead if you want
+        something specific held. Don't see it? We special-order most things at no extra
+        cost. Call {" "}<a href="tel:6366382111">(636) 638-2111</a> or
+        {" "}<a href={routeHref("contact")}>send us a note</a>.
+      </p>
+    </div>
+  );
+}
+
+/* One component behind all six category pages. Everything that differs between
+   them - copy, brands, items - is data. */
+function CatalogPage({ route }) {
+  const page = catalogPageData(route);
+  const items = catalogItems(route);
+
   return (
     <>
-      <section style={{ paddingBottom: 40 }}>
+      <section style={{ paddingBottom: 30 }}>
         <div className="container">
-          <div style={{ maxWidth: 820 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>What we carry</div>
-            <h1 style={{ marginBottom: 28 }}>
-              Everything on our shelves, <em style={{ color: "var(--leaf)", fontStyle: "italic" }}>honestly</em> listed.
-            </h1>
-            <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 640 }}>
-              This is the real lineup at both Festus and De Soto — around 360 items across
-              five categories, restocked every week. Flavor availability moves fast, so call
-              the shop if you want something specific held.
+          <div style={{ maxWidth: 860 }}>
+            <nav className="crumbs mono" aria-label="Breadcrumb">
+              <a href={routeHref("products")}>Products</a>
+              <span aria-hidden="true"> / </span>
+              <span>{page.nav}</span>
+            </nav>
+            <h1 style={{ margin: "18px 0 24px" }}>{page.h1}</h1>
+            <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 680, lineHeight: 1.6 }}>
+              {page.blurb}
             </p>
+            <div className="statline mono">
+              <span>{page.count} products</span>
+              <span>Festus &amp; De Soto</span>
+              <span>Restocked weekly</span>
+              <span>21+ · in-store only</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section style={{ paddingTop: 12 }}>
+      <section style={{ paddingTop: 0 }}>
         <div className="container">
-          {CATALOG.map((group) => (
-            <div key={group.cat} className="cat-block">
-              <div className="cat-head">
-                <h2>{group.cat}</h2>
-                <p>{group.blurb}</p>
-              </div>
-              <ul className="cat-list">
-                {group.brands.map((b) => (
-                  <li key={b.name + b.lines}>
-                    <div className="cat-brand">
-                      {b.name}
-                      {b.note && <span className="cat-note">{b.note}</span>}
-                    </div>
-                    <div className="cat-lines">{b.lines}</div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <p style={{ maxWidth: 720, color: "var(--fg-2)", lineHeight: 1.7, marginBottom: 8 }}>
+            {page.intro}
+          </p>
 
-          <div className="cat-foot">
-            <p>
-              Don't see it? We special-order most things at no extra cost. Call
-              {" "}<a href="tel:6366382111">(636) 638-2111</a> or
-              {" "}<a href={routeHref("contact")}>send us a note</a>.
-            </p>
+          <div className="cat-block">
+            <div className="cat-head">
+              <h2>Brands we stock</h2>
+              <p>Counts are how many distinct items we list under each — sizes, strengths and flavors included.</p>
+            </div>
+            <ul className="cat-list">
+              {page.brands.map((b) => (
+                <li key={b.name}>
+                  <div className="cat-brand">
+                    {b.name}
+                    {b.note && <span className="cat-note">{b.note}</span>}
+                  </div>
+                  <div className="cat-lines">
+                    {b.lines}
+                    <span className="cat-count mono">{b.count}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          {/* Collapsed by default so the page leads with brands rather than a
+              wall of names. A native <details> rather than conditional React:
+              the whole list stays in the prerendered HTML either way, so
+              crawlers still see every product name and it still works with no
+              JS. Rendering it conditionally would have quietly cost the
+              long-tail search traffic these pages exist for. */}
+          <div className="cat-block">
+            <details className="plist-details">
+              <summary>
+                <span className="plist-sum-title">Every {page.count} items we stock</span>
+                <span className="plist-sum-hint mono">Search the full list</span>
+              </summary>
+              <div className="plist-body">
+                <p className="plist-intro">
+                  As it reads at the register. Start typing to narrow it — or just call
+                  and ask, which is usually faster.
+                </p>
+                <ProductList items={items} noun="items" />
+              </div>
+            </details>
+          </div>
+
+          <CatalogCrossLinks current={route} />
+          <CatalogFoot />
         </div>
       </section>
     </>
   );
 }
 
-Object.assign(window, { Products });
+function Products() {
+  const idx = catalogIndex();
+
+  return (
+    <>
+      <section style={{ paddingBottom: 40 }}>
+        <div className="container">
+          <div style={{ maxWidth: 860 }}>
+            <h1 style={{ marginBottom: 28 }}>
+              Products we carry in Festus and De Soto
+            </h1>
+            <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 660, lineHeight: 1.6 }}>
+              {idx.total.toLocaleString()} products across {idx.order.length === 5 ? "five" : idx.order.length} departments, at Festus and De Soto,
+              restocked every week. This is the actual shelf — not a supplier catalog we copied.
+              Availability moves fast, so call if you want something specific held.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 0, paddingBottom: 20 }}>
+        <div className="container">
+          <div className="dept-grid">
+            {idx.order.map((r) => {
+              const p = idx.pages[r];
+              return (
+                <a key={r} className="dept" href={p.url}>
+                  <div className="dept-top">
+                    <h2>{p.nav}</h2>
+                    <span className="dept-count mono">{p.count}</span>
+                  </div>
+                  <p>{p.blurb}</p>
+                  <span className="dept-go">Browse {p.nav}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 20 }}>
+        <div className="container">
+          <div className="cat-block">
+            <div className="cat-head">
+              <h2>Best sellers</h2>
+              <p>
+                Ranked by what left the shelf over the last three months, not by what we
+                were paid to feature. If you are new to us, start here.
+              </p>
+            </div>
+            <ol className="best-list">
+              {idx.bestSellers.map((b, i) => (
+                <li key={b.name}>
+                  <span className="best-rank mono">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="best-name">
+                    {/* Only rendered when the file is really on disk - see
+                        findImage() in build/catalog.mjs. alt="" because the
+                        product name sits right beside it; announcing it twice
+                        is noise for a screen reader. */}
+                    {b.image && (
+                      <img
+                        className="best-thumb"
+                        src={b.image}
+                        alt=""
+                        width="44"
+                        height="44"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    {b.name}
+                  </span>
+                  <span className="best-note">{b.note}</span>
+                  <a className="best-cat" href={idx.pages[b.page].url}>{b.label}</a>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <CatalogFoot />
+        </div>
+      </section>
+    </>
+  );
+}
+
+// Six thin wrappers so each route resolves to a named component, the way
+// prerender.mjs and app.compiled.js both expect.
+function CatDisposables() { return <CatalogPage route="disposables" />; }
+function CatEliquid() { return <CatalogPage route="eliquid" />; }
+function CatDevices() { return <CatalogPage route="devices" />; }
+function CatGlass() { return <CatalogPage route="glass" />; }
+function CatPuffco() { return <CatalogPage route="puffco" />; }
+
+Object.assign(window, {
+  Products,
+  CatDisposables,
+  CatEliquid,
+  CatDevices,
+  CatGlass,
+  CatPuffco,
+});
 
 /* ------------------------- SINGLE-STORE PAGES -------------------------
    "vape shop festus" is a different query from the county-level one the
@@ -774,16 +965,14 @@ function StorePage({ store }) {
       <section style={{ paddingBottom: 32 }}>
         <div className="container">
           <div style={{ maxWidth: 820 }}>
-            <div className="eyebrow" style={{ marginBottom: 18 }}>
-              {s.city}, Missouri · Jefferson County
-            </div>
             <h1 style={{ marginBottom: 24 }}>
-              Vape shop in <em style={{ color: "var(--leaf)", fontStyle: "italic" }}>{s.city}</em>, MO.
+              Vape shop in {s.city}, MO.
             </h1>
             <p style={{ fontSize: 18, color: "var(--fg-2)", maxWidth: 640 }}>{s.blurb}</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
               <a className="btn btn-primary" href={dirHref} target="_blank" rel="noopener">Get directions</a>
               <a className="btn btn-ghost" href={"tel:" + s.tel}>Call {s.phone}</a>
+              <YelpLink store={store} />
             </div>
           </div>
         </div>
@@ -835,7 +1024,7 @@ function StorePage({ store }) {
               {s.serves.join(" · ")} — and anywhere else in Jefferson County. Call ahead
               and we'll hold something for you.
             </p>
-            <a className="btn btn-ghost" href={routeHref("products")}>See what we carry →</a>
+            <a className="btn btn-ghost" href={routeHref("products")}>See what we carry</a>
           </div>
         </div>
       </section>

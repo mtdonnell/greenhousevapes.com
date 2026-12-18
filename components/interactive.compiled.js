@@ -161,8 +161,6 @@ function VapeFinder() {
     className: "finder-opt",
     onClick: () => choose(steps[step].key, o.v)
   }, /*#__PURE__*/React.createElement("span", {
-    className: "fo-emoji"
-  }, o.emoji), /*#__PURE__*/React.createElement("span", {
     className: "fo-title"
   }, o.title), /*#__PURE__*/React.createElement("span", {
     className: "fo-sub"
@@ -174,7 +172,7 @@ function VapeFinder() {
       color: "var(--fg-3)",
       background: "none"
     }
-  }, "\u2190 back")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "Back")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "sec-no",
     style: {
       marginBottom: 10
@@ -184,11 +182,7 @@ function VapeFinder() {
       fontSize: "clamp(24px,3vw,34px)",
       marginBottom: 8
     }
-  }, "Start with ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--leaf-vivid)"
-    }
-  }, rec.category), "."), /*#__PURE__*/React.createElement("p", {
+  }, "Start with ", rec.category, "."), /*#__PURE__*/React.createElement("p", {
     style: {
       color: "var(--fg-2)",
       maxWidth: 520,
@@ -196,11 +190,7 @@ function VapeFinder() {
     }
   }, rec.blurb), /*#__PURE__*/React.createElement("div", {
     className: "finder-result-card"
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 40
-    }
-  }, "\uD83E\uDD8E"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "mono",
     style: {
       marginBottom: 8
@@ -227,7 +217,7 @@ function VapeFinder() {
   }, /*#__PURE__*/React.createElement("a", {
     className: "btn btn-primary btn-lift",
     href: routeHref("locations")
-  }, "Come see us \u2192"), /*#__PURE__*/React.createElement("button", {
+  }, "Come see us"), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-ghost",
     onClick: reset
   }, "Start over")), /*#__PURE__*/React.createElement("p", {
@@ -236,7 +226,7 @@ function VapeFinder() {
       marginTop: 18,
       color: "var(--fg-3)"
     }
-  }, "21+ \xB7 staff will confirm the perfect match in person")));
+  }, "21+. Staff will help you settle on one in person.")));
 }
 
 /* ============================= BRAND EXPLORER ============================= */

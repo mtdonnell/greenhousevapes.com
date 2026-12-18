@@ -2,3 +2,7 @@ node_modules/
 .wrangler/
 .DS_Store
 Thumbs.db
+
+# The raw register export. Needed to build, but it carries unit-sales figures
+# and every name the curation layer keeps off the site, and this repo is public.
+data/

@@ -16,7 +16,13 @@ wrangler.jsonc
 README.md
 
 # Build inputs and the archived Netlify deploy.
+#
+# data/catalog.md is the raw register export - every name uncurated, including
+# the ones build/catalog-curation.mjs deliberately keeps off the site. Serving
+# it would undo that filtering in one request.
+data
 components/*.jsx
+images/products/HOW-TO-ADD-PHOTOS.md
 _netlify-original
 .gitattributes
 

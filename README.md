@@ -167,3 +167,147 @@ accumulate query strings.
 Design overhaul and content depth are still outstanding - pre-rendering
 addressed SEO only. Product/brand data in `BrandExplorer` (interactive.jsx) is
 whatever was already published; it has not been checked against real inventory.
+
+## The product catalog (added 2026-09-05)
+
+`/products` used to be a single hand-written page claiming "around 360 items
+across five categories". The shop's register export lists 1,464. It also had no
+page at all for Puffco, CBD, glass or the whole smoke-shop side — all
+things people search for locally and none of which the site could rank for.
+
+There are now six department pages under `/products`, built from the register
+export rather than typed:
+
+```
+data/catalog.md                 the register export, 1,464 names, verbatim
+  -> build/catalog-curation.mjs what is publishable, and the page copy
+  -> build/catalog.mjs          components/catalog.index.js + catalog.<route>.js
+  -> build/catalog-pages.mjs    products/*.html shells (head, schema, noscript)
+  -> build/prerender.mjs        fills #root
+  -> build/verify.mjs           proves it actually worked
+```
+
+`npm run build` runs all five in that order. Do not edit `products/*.html` or
+`components/catalog.*.js` by hand — both are overwritten on every build.
+
+### Why there is a curation layer
+
+The export's own header says the names are "exactly as they appear at the
+register", which is right for staff and wrong for an indexed page. Publishing it
+raw would have shipped `Pipe12`, `Rick and Morty Rig`, `Butt Plug / Pipe`,
+`Sour Fcuking Fab`, a bare `Puffco`, and 23 entries of Red Bull and shop
+T-shirts. `build/catalog-curation.mjs` holds the rules with their reasons, and
+`node build/catalog.mjs --report` prints every name each rule dropped — 84 of
+them today. That file is meant to be edited; the parser is not.
+
+Delta-8 and THC-A are excluded. `data/catalog.md` carries a note saying they
+become unsellable on 2026-11-12 under a named Missouri bill. That claim is
+unverified and is not repeated anywhere on the site — but either way, a page
+with a two-month shelf life was not worth building. If that turns out to be
+wrong, remove them from `EXCLUDED_SECTIONS` and rebuild.
+
+`data/` is in `.assetsignore`. It is the uncurated list, including every name
+deliberately kept off the site; serving it would undo the filtering in one
+request.
+
+### build/verify.mjs, and why a green build was not enough
+
+`prerender.mjs` renders in a vm where effects never run, so a data global that
+loads in the wrong order yields an **empty PRERENDER block on a build that exits
+0**. And the browser runs a different script order than prerender's `BUNDLES` —
+the order written into each HTML file — which nothing checked at all.
+
+`verify.mjs` loads each page's scripts in that page's own order, drives the real
+`app.compiled.js` through a stubbed `ReactDOM.createRoot`, and fails if `<main>`
+comes back near-empty. That is the ungreppable bug this README already warns
+about, now caught at build time: a route missing from `window.__ROUTES__` never
+shows up in a grep of the HTML, because in compiled React those are props
+(`href:`) and not attributes (`href=`). `prerender.mjs` now reads `__ROUTES__`
+out of `app.compiled.js` instead of keeping its own copy, and asserts it covers
+every page.
+
+It also checks that no suppressed name reached the shipped HTML, that no page
+still advertises a stale item count, and that every department page has a
+sitemap entry and a `.html` → pretty-URL 301.
+
+### URL shape
+
+`products.html` serves `/products` and the department pages live in
+`products/`. There is deliberately no `products/index.html`: with one, `/products`
+would have two candidate files under `html_handling: "drop-trailing-slash"`.
+Verified under `wrangler dev` — `/products` 200, `/products/` 307 to `/products`,
+all six departments 200, `.html` forms 301.
+
+### Counts appear in exactly one place
+
+`window.__CATALOG__` (`components/catalog.index.js`). The home page shelf
+summary, the hub, every department page and every brand row read from it. The
+old hand-written version is how the home page came to claim "~180 flavors" and
+"7 brands" long after both stopped being true, and `verify.mjs` now fails the
+build on any page still saying "around N items".
+
+### Not done
+
+No product images. The export maps each name to a predictable filename, but none
+of those files exist, and a slug lookup resolving to a placeholder for 1,380 of
+1,384 entries is worse than the text-only list. The twelve best sellers are the
+ones worth photographing first; hard-code those filenames when the photos exist.
+
+### The Store schema description is derived too
+
+That block is the site-wide machine-readable answer to "what does this shop
+sell", and it was hand-copied into all 13 HTML files. It had gone stale in the
+worst possible way: it listed no Puffco and no CBD, so a department page would
+have shipped structured data contradicting its own H1 — and the same string was the
+LocalBusiness signal on every other page.
+
+`build/catalog-pages.mjs` now builds that description from the catalog and writes
+it into every file, and `verify.mjs` fails the build if any page's copy stops
+mentioning one of the six departments.
+
+## Yelp review links (added 2026-09-05)
+
+Both shops' Yelp URLs live in `REVIEWS` in `build/catalog-curation.mjs` and reach
+the page three ways from that one value: the button on `/locations` and both
+store pages (via `window.__CATALOG__.reviews`), and each page's Store schema
+`sameAs`. An empty string renders nothing rather than a dead button.
+
+The owner supplied them as `yelp.to` share links. Those were resolved to their
+canonical `/biz/` URLs and stripped of the share tracking (`utm_source=ishare`,
+`share_id`, `uid`) that rides along on a link shared from the Yelp app — those
+params identify the account that shared it and do not belong in structured data.
+
+**The trap:** two different Store shapes live in this repo. Most pages carry the
+whole business, with a `location[]` array holding both shops. But `festus.html`
+and `de-soto.html` each carry a Store that *is* that one shop — its own name,
+address and Google CID, no `location[]`. Writing both Yelp URLs into that
+entity's `sameAs` asserts the De Soto profile describes the Festus store. The
+first version of the sync did exactly that; `verify.mjs` now fails the build on
+it.
+
+The sync is authoritative rather than additive: it strips any existing
+`yelp.com` entry before writing, so correcting a URL in `REVIEWS` corrects it
+everywhere instead of leaving the old one behind.
+
+## Deploying
+
+Use `npm run deploy` (build -> verify -> deploy), not `npx wrangler deploy` on its own -
+the verify step is the gate and deploying past it defeats the point.
+
+wrangler is NOT a dependency of this project and is not on PATH, so the deploy
+script calls `npx wrangler`. It was `wrangler` until 2026-09-05, which meant
+`npm run deploy` had never actually worked on this machine - it built, verified,
+then died with "wrangler is not recognized".
+
+## Kratom and CBD removed (2026-12-17)
+
+CBD followed kratom off the site the same day: `CBD` is in `EXCLUDED_SECTIONS`,
+there are five department pages now, and `/products/cbd` 301s to `/products`.
+The rest of this section describes the kratom half.
+
+Taken off the site at the owner's request. `Kratom` is in `EXCLUDED_SECTIONS`,
+so the whole register section is dropped — including the kava and shots filed
+under it. The combined department page became `/products/cbd`, and `_redirects`
+301s the old `/products/kratom-and-cbd` URL there because Google has it indexed.
+`data/catalog.md` still lists the products (it is the raw export and is never
+served); `verify.mjs` fails the build if the word reaches any shipped file.

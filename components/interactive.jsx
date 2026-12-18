@@ -100,7 +100,6 @@ function VapeFinder() {
           <div className="finder-opts">
             {steps[step].opts.map((o) => (
               <button key={o.v} className="finder-opt" onClick={() => choose(steps[step].key, o.v)}>
-                <span className="fo-emoji">{o.emoji}</span>
                 <span className="fo-title">{o.title}</span>
                 <span className="fo-sub">{o.sub}</span>
               </button>
@@ -108,7 +107,7 @@ function VapeFinder() {
           </div>
           {step > 0 && (
             <button onClick={() => setStep(step - 1)} className="mono" style={{ marginTop: 20, color: "var(--fg-3)", background: "none" }}>
-              ← back
+              Back
             </button>
           )}
         </div>
@@ -116,11 +115,10 @@ function VapeFinder() {
         <div>
           <div className="sec-no" style={{ marginBottom: 10 }}>Your match</div>
           <h3 style={{ fontSize: "clamp(24px,3vw,34px)", marginBottom: 8 }}>
-            Start with <span style={{ color: "var(--leaf-vivid)" }}>{rec.category}</span>.
+            Start with {rec.category}.
           </h3>
           <p style={{ color: "var(--fg-2)", maxWidth: 520, marginBottom: 22 }}>{rec.blurb}</p>
           <div className="finder-result-card">
-            <div style={{ fontSize: 40 }}>🦎</div>
             <div>
               <div className="mono" style={{ marginBottom: 8 }}>Ask for these on the shelf</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -131,10 +129,10 @@ function VapeFinder() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 24, flexWrap: "wrap" }}>
-            <a className="btn btn-primary btn-lift" href={routeHref("locations")}>Come see us →</a>
+            <a className="btn btn-primary btn-lift" href={routeHref("locations")}>Come see us</a>
             <button className="btn btn-ghost" onClick={reset}>Start over</button>
           </div>
-          <p className="mono" style={{ marginTop: 18, color: "var(--fg-3)" }}>21+ · staff will confirm the perfect match in person</p>
+          <p className="mono" style={{ marginTop: 18, color: "var(--fg-3)" }}>21+. Staff will help you settle on one in person.</p>
         </div>
       )}
     </div>

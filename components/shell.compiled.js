@@ -244,6 +244,14 @@ function Logomark() {
     className: "logomark-text"
   }, "Greenhouse", /*#__PURE__*/React.createElement("span", null, ".")));
 }
+
+// The six catalog pages are their own routes but sit under /products, so the
+// Products tab should stay lit while you are on one.
+const PRODUCT_ROUTES = ["disposables", "eliquid", "devices", "glass", "puffco"];
+function isActive(key, route) {
+  if (key === route) return true;
+  return key === "products" && PRODUCT_ROUTES.indexOf(route) !== -1;
+}
 function Nav({
   route
 }) {
@@ -271,14 +279,14 @@ function Nav({
   }, links.map(([k, label]) => /*#__PURE__*/React.createElement("a", {
     key: k,
     href: routeHref(k),
-    className: "nav-link " + (route === k ? "active" : "")
+    className: "nav-link " + (isActive(k, route) ? "active" : "")
   }, label)), /*#__PURE__*/React.createElement("a", {
     href: routeHref("locations"),
-    className: "btn btn-primary btn-mono nav-cta",
+    className: "btn btn-primary nav-cta",
     style: {
       marginLeft: 10
     }
-  }, "Visit a shop \u2192")), /*#__PURE__*/React.createElement("button", {
+  }, "Visit a shop")), /*#__PURE__*/React.createElement("button", {
     className: "nav-burger",
     "aria-label": menuOpen ? "Close menu" : "Open menu",
     "aria-expanded": menuOpen,
@@ -323,9 +331,7 @@ function Nav({
     href: routeHref(k),
     className: "nav-mobile-link " + (route === k ? "active" : ""),
     onClick: () => setMenuOpen(false)
-  }, label, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "\u2192"))), /*#__PURE__*/React.createElement("a", {
+  }, label)), /*#__PURE__*/React.createElement("a", {
     href: routeHref("locations"),
     className: "btn btn-primary",
     style: {
@@ -333,7 +339,7 @@ function Nav({
       justifyContent: "center"
     },
     onClick: () => setMenuOpen(false)
-  }, "Visit a shop \u2192"), /*#__PURE__*/React.createElement("a", {
+  }, "Visit a shop"), /*#__PURE__*/React.createElement("a", {
     href: "tel:6366382111",
     className: "btn btn-ghost",
     style: {
@@ -363,9 +369,21 @@ function Footer() {
     }
   }, "21+ only \xB7 Must be of legal age")), /*#__PURE__*/React.createElement("div", {
     className: "footer-col"
+  }, /*#__PURE__*/React.createElement("h4", null, "Departments"), /*#__PURE__*/React.createElement("a", {
+    href: routeHref("disposables")
+  }, "Disposables"), /*#__PURE__*/React.createElement("a", {
+    href: routeHref("eliquid")
+  }, "E-Liquid"), /*#__PURE__*/React.createElement("a", {
+    href: routeHref("devices")
+  }, "Devices & Coils"), /*#__PURE__*/React.createElement("a", {
+    href: routeHref("glass")
+  }, "Glass & Smoke Shop"), /*#__PURE__*/React.createElement("a", {
+    href: routeHref("puffco")
+  }, "Puffco")), /*#__PURE__*/React.createElement("div", {
+    className: "footer-col"
   }, /*#__PURE__*/React.createElement("h4", null, "Shop"), /*#__PURE__*/React.createElement("a", {
     href: routeHref("products")
-  }, "Products"), /*#__PURE__*/React.createElement("a", {
+  }, "All products"), /*#__PURE__*/React.createElement("a", {
     href: routeHref("about")
   }, "About"), /*#__PURE__*/React.createElement("a", {
     href: routeHref("locations")
@@ -419,12 +437,7 @@ function AgeGate({
     }
   }), /*#__PURE__*/React.createElement("div", {
     className: "logomark-text"
-  }, "Greenhouse", /*#__PURE__*/React.createElement("span", null, "."))), /*#__PURE__*/React.createElement("div", {
-    className: "eyebrow",
-    style: {
-      marginBottom: 10
-    }
-  }, "Age verification"), /*#__PURE__*/React.createElement("h3", {
+  }, "Greenhouse", /*#__PURE__*/React.createElement("span", null, "."))), /*#__PURE__*/React.createElement("h3", {
     id: "age-title",
     style: {
       marginBottom: 10

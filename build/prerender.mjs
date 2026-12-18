@@ -22,6 +22,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = {
   home: ['index.html', 'Home'],
   products: ['products.html', 'Products'],
+  disposables: ['products/disposables.html', 'CatDisposables'],
+  eliquid: ['products/e-liquid.html', 'CatEliquid'],
+  devices: ['products/devices-and-coils.html', 'CatDevices'],
+  glass: ['products/glass-and-smoke-shop.html', 'CatGlass'],
+  puffco: ['products/puffco.html', 'CatPuffco'],
   festus: ['festus.html', 'Festus'],
   desoto: ['de-soto.html', 'DeSoto'],
   about: ['about.html', 'About'],
@@ -34,11 +39,39 @@ const PAGES = {
 // Load order matters: these are plain scripts sharing one global scope, and
 // later files reference functions defined in earlier ones.
 const BUNDLES = [
+  'components/catalog.index.js',
   'components/shell.compiled.js',
   'components/interactive.compiled.js',
   'components/home.compiled.js',
   'components/pages.compiled.js',
 ];
+
+// The route table lives in exactly one place: window.__ROUTES__ in
+// app.compiled.js, which is hand-maintained and is NOT in build:jsx. That file
+// is the one the in-app nav actually reads, and a route missing from it is the
+// bug class the README calls out - it never appears in a grep of the HTML,
+// because in compiled React these are props (href:) and not attributes (href=).
+//
+// So: read it from source rather than keeping a second copy here, and assert it
+// covers every page below. Drift now fails the build instead of shipping links
+// to URLs that do not exist.
+function readRoutes() {
+  const src = fs.readFileSync(path.join(ROOT, 'components/app.compiled.js'), 'utf8');
+  const m = src.match(/window\.__ROUTES__\s*=\s*(\{[\s\S]*?\});/);
+  if (!m) throw new Error('could not find window.__ROUTES__ in components/app.compiled.js');
+  return JSON.parse(m[1].replace(/([A-Za-z_$][\w$]*)\s*:/g, '"$1":').replace(/,(\s*\})/g, '$1'));
+}
+
+const ROUTES = readRoutes();
+
+for (const route of Object.keys(PAGES)) {
+  if (!ROUTES[route]) {
+    throw new Error(
+      `route "${route}" is in prerender's PAGES but not in window.__ROUTES__ ` +
+      '(components/app.compiled.js). Its links would fall back to "/" + key and 404.'
+    );
+  }
+}
 
 const MARK_OPEN = '<!--PRERENDER-->';
 const MARK_CLOSE = '<!--/PRERENDER-->';
@@ -64,11 +97,7 @@ function makeSandbox(route) {
     // Components read window.__ROUTE__/__ROUTES__ during render.
     window: {
       __ROUTE__: route,
-      __ROUTES__: {
-        home: '/', products: '/products', festus: '/festus', desoto: '/de-soto', about: '/about',
-        locations: '/locations', rewards: '/rewards',
-        faq: '/faq', contact: '/contact',
-      },
+      __ROUTES__: ROUTES,
       matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
       addEventListener: noop,
       removeEventListener: noop,
@@ -95,7 +124,15 @@ function makeSandbox(route) {
 
 function loadComponents(route) {
   const ctx = makeSandbox(route);
-  for (const rel of BUNDLES) {
+
+  // catalog.<route>.js holds only that page's item names. Load it before the
+  // components, alongside the shared catalog.index.js already in BUNDLES.
+  const itemsFile = `components/catalog.${route}.js`;
+  const bundles = fs.existsSync(path.join(ROOT, itemsFile))
+    ? [BUNDLES[0], itemsFile, ...BUNDLES.slice(1)]
+    : BUNDLES;
+
+  for (const rel of bundles) {
     const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     vm.runInContext(code, ctx, { filename: rel });
   }

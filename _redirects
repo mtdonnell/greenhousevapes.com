@@ -9,3 +9,16 @@
 /products.html   /products    301
 /festus.html               /festus                  301
 /de-soto.html              /de-soto                 301
+
+# Department pages. Same rule as above: one live URL per page.
+/products/disposables.html            /products/disposables            301
+/products/e-liquid.html               /products/e-liquid               301
+/products/devices-and-coils.html      /products/devices-and-coils      301
+/products/glass-and-smoke-shop.html   /products/glass-and-smoke-shop   301
+/products/puffco.html                 /products/puffco                 301
+# Kratom (as "Kratom & CBD") and then CBD were taken off the site on 2026-12-17.
+# Google has the old URLs indexed, so they go to the hub rather than 404.
+/products/kratom-and-cbd.html         /products                        301
+/products/kratom-and-cbd              /products                        301
+/products/cbd.html                    /products                        301
+/products/cbd                         /products                        301
